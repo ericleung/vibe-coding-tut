@@ -1,0 +1,79 @@
+{
+  "hooks": {
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "command": "\"%CODER_STUDIO_APP_BIN%\" --coder-studio-claude-hook",
+            "type": "command"
+          }
+        ],
+        "matcher": "permission_prompt"
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "\"%CODER_STUDIO_APP_BIN%\" --coder-studio-claude-hook",
+            "type": "command"
+          }
+        ],
+        "matcher": ".*"
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "\"%CODER_STUDIO_APP_BIN%\" --coder-studio-claude-hook",
+            "type": "command"
+          }
+        ],
+        "matcher": ".*"
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "command": "\"%CODER_STUDIO_APP_BIN%\" --coder-studio-claude-hook",
+            "type": "command"
+          }
+        ],
+        "matcher": ".*"
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "command": "\"%CODER_STUDIO_APP_BIN%\" --coder-studio-claude-hook",
+            "type": "command"
+          }
+        ],
+        "matcher": ".*"
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "command": "\"%CODER_STUDIO_APP_BIN%\" --coder-studio-claude-hook",
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "command": "\"%CODER_STUDIO_APP_BIN%\" --coder-studio-claude-hook",
+            "type": "command"
+          }
+        ]
+      }
+    ]
+  }
+}
