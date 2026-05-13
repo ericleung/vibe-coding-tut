@@ -38,7 +38,7 @@
   .info-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
   .info-card p, .info-card li { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
   code { background: rgba(74,125,181,0.08); color: var(--accent); padding: 2px 7px; border-radius: 5px; font-size: 12px; font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace; }
-  .code-block { background: #1A1A2E; color: #E8E3DD; border-radius: 12px; padding: 16px 22px; font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace; font-size: 12px; line-height: 1.7; overflow-x: auto; margin: 12px 0; }
+  .code-block { background: #1A1A2E; color: #E8E3DD; border-radius: 12px; padding: 16px 22px; font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace; font-size: 12px; line-height: 1.7; overflow-x: auto; margin: 12px 0; white-space: pre-wrap; tab-size: 4; }
   .code-block .comment { color: #8B8B8B; }
   .code-block .cmd { color: #7CB77C; }
   .code-block .string { color: #E8966A; }
@@ -93,9 +93,11 @@
   <a data-index="11">实战③ 实施（上）</a>
   <a data-index="12">实战③ 实施（下）</a>
   <a data-index="13">实战④ 验证归档</a>
-  <a data-index="14">鉴权入门</a>
-  <a data-index="15">部署 & 运维</a>
-  <a data-index="16">AI 协作进阶技巧</a>
+  <a data-index="14">测试① Chrome MCP</a>
+  <a data-index="15">测试② Playwright</a>
+  <a data-index="16">鉴权入门</a>
+  <a data-index="17">部署 & 运维</a>
+  <a data-index="18">AI 协作进阶技巧</a>
   <a href="index.html" class="back-link">← 返回首页</a>
 </nav>
 
@@ -425,7 +427,115 @@ Next.js 14 + TypeScript + Tailwind CSS + Shadcn/ui + PostgreSQL 16 + Drizzle ORM
     </div></div>
 
 
-    <!-- Slide 15: Auth -->
+    <!-- Slide 15: Chrome DevTools MCP Testing -->
+    <div class="slide scrollable"><div class="slide-content">
+      <span class="section-num">3.5.6</span>
+      <div class="section-label">自动化测试 ①</div>
+      <h2 class="section-title">Chrome DevTools MCP 测试实战</h2>
+      <p class="section-desc">Chrome DevTools MCP 让 Claude Code 直接操控浏览器——打开页面、截图、点击、填表、查看报错。开发完功能后，让 AI 自己打开浏览器验收，发现 UI 问题。</p>
+      <div class="info-cards" style="margin-bottom:12px">
+        <div class="info-card"><h3>是什么？</h3><p>一个 MCP（Model Context Protocol）服务器，作为 Claude Code 和 Chrome 之间的桥梁。AI 可以执行：打开 URL、获取页面无障碍快照、截图、点击元素、填写表单、执行 JavaScript、查看控制台和网络请求。</p></div>
+        <div class="info-card"><h3>前提条件</h3><p>1. 安装 Node.js（已装）<br>2. Chrome 浏览器<br>3. 用调试模式启动 Chrome：<br><code>chrome --remote-debugging-port=9222</code></p></div>
+      </div>
+      <div class="code-block" style="margin-bottom:12px">
+<span class="comment"># 项目根目录的 .mcp.json — 配置 Chrome DevTools MCP</span>
+{
+  <span class="string">"mcpServers"</span>: {
+    <span class="string">"chrome-devtools"</span>: {
+      <span class="string">"command"</span>: <span class="string">"npx"</span>,
+      <span class="string">"args"</span>: [<span class="string">"-y"</span>, <span class="string">"chrome-devtools-mcp@latest"</span>, <span class="string">"--browser-url=http://localhost:9222"</span>]
+    }
+  }
+}
+      </div>
+      <table class="mini-table" style="margin-bottom:14px">
+        <tr><th style="width:22%">常用操作</th><th>作用</th><th style="width:38%">示例 prompt</th></tr>
+        <tr><td><code>navigate_page</code></td><td>打开 URL</td><td>"打开 http://localhost:3000"</td></tr>
+        <tr><td><code>take_snapshot</code></td><td>获取页面元素列表（a11y tree）</td><td>"截图当前页面"</td></tr>
+        <tr><td><code>take_screenshot</code></td><td>页面截图（支持全页/元素）</td><td>"给登录按钮截图"</td></tr>
+        <tr><td><code>click</code></td><td>点击元素</td><td>"点击注册按钮"</td></tr>
+        <tr><td><code>fill</code> / <code>fill_form</code></td><td>填写输入框 / 批量填表</td><td>"填写邮箱和密码并提交"</td></tr>
+        <tr><td><code>evaluate_script</code></td><td>执行 JS 并返回结果</td><td>"检查页面是否有报错"</td></tr>
+        <tr><td><code>list_console_messages</code></td><td>查看浏览器控制台</td><td>"控制台有报错吗？"</td></tr>
+        <tr><td><code>get_network_request</code></td><td>查看网络请求详情</td><td>"检查注册 API 返回了什么"</td></tr>
+      </table>
+      <div class="info-cards">
+        <div class="info-card"><h3>实战：验收任务管理系统</h3><p>1. <strong>打开应用：</strong>"打开 http://localhost:3000，截图首页"<br>2. <strong>测试注册：</strong>"点击注册链接，填写邮箱 test@example.com 密码 123456，点击注册按钮，截图结果"<br>3. <strong>测试登录：</strong>"用 test@example.com / 123456 登录，截图仪表盘"<br>4. <strong>测试创建项目：</strong>"点击新建项目，输入名称'工作项目'，确认项目出现在列表中"<br>5. <strong>检查报错：</strong>"控制台有没有红色报错？网络请求有没有 4xx/5xx？"</p></div>
+        <div class="info-card"><h3>典型工作流</h3><p><strong>开发时：</strong>代码写完 → "AI 帮我在浏览器里看看这个页面有没有问题"<br><strong>验收时：</strong>功能完成 → "AI 帮我完整跑一遍注册→登录→创建→编辑→删除的流程，截图每步结果"<br><strong>调试时：</strong>报错 → "AI 打开浏览器复现这个 bug，检查控制台和网络请求"</p></div>
+      </div>
+      <p style="margin-top:12px;font-size:13px;color:var(--text-secondary)">💡 <strong>优势：</strong>零代码——不需要写测试脚本，直接用自然语言描述验收流程，AI 操控浏览器执行。适合开发阶段的快速验收和 UI 调试。</p>
+    </div></div>
+
+    <!-- Slide 16: Playwright Testing -->
+    <div class="slide scrollable"><div class="slide-content">
+      <span class="section-num">3.5.7</span>
+      <div class="section-label">自动化测试 ②</div>
+      <h2 class="section-title">Playwright E2E 测试实战</h2>
+      <p class="section-desc">Playwright 是微软出品的端到端测试框架。写好测试脚本后每次改代码跑一遍，保证功能不会被改坏。与 Chrome DevTools MCP 互补——前者"人机交互式验收"，后者"自动化回归测试"。</p>
+      <div class="info-cards" style="margin-bottom:12px">
+        <div class="info-card"><h3>安装</h3><p><code>npm install -D @playwright/test</code><br><code>npx playwright install</code>（下载 Chromium/Firefox/WebKit）<br>配置文件 <code>playwright.config.ts</code> 自动生成</p></div>
+        <div class="info-card"><h3>让 AI 帮你写测试</h3><p>把需求描述清楚，AI 就能生成 Playwright 测试代码。提示词模板：<br>"请为[功能]编写 Playwright E2E 测试，包括：1. 正常流程 2. 错误处理 3. 边界条件"</p></div>
+      </div>
+      <div class="code-block" style="margin-bottom:12px">
+<span class="comment">// tests/task-manager.spec.ts — 任务管理系统完整 E2E 测试</span>
+<span class="kw">import</span> { test, expect } <span class="kw">from</span> <span class="string">"@playwright/test"</span>;
+
+<span class="hl">test.describe</span>(<span class="string">"用户注册与登录"</span>, () => {
+  <span class="hl">test</span>(<span class="string">"新用户注册成功并跳转仪表盘"</span>, <span class="kw">async</span> ({ page }) => {
+    <span class="kw">await</span> page.goto(<span class="string">"http://localhost:3000"</span>);
+    <span class="kw">await</span> page.click(<span class="string">"text=注册"</span>);
+    <span class="kw">await</span> page.fill(<span class="string">'input[name="email"]'</span>, <span class="string">"test@example.com"</span>);
+    <span class="kw">await</span> page.fill(<span class="string">'input[name="password"]'</span>, <span class="string">"123456"</span>);
+    <span class="kw">await</span> page.click(<span class="string">"text=注册"</span>);
+    <span class="kw">await</span> expect(page).toHaveURL(<span class="string">/dashboard/</span>);
+  });
+
+  <span class="hl">test</span>(<span class="string">"错误密码显示提示"</span>, <span class="kw">async</span> ({ page }) => {
+    <span class="kw">await</span> page.goto(<span class="string">"http://localhost:3000/login"</span>);
+    <span class="kw">await</span> page.fill(<span class="string">'input[name="email"]'</span>, <span class="string">"test@example.com"</span>);
+    <span class="kw">await</span> page.fill(<span class="string">'input[name="password"]'</span>, <span class="string">"wrong"</span>);
+    <span class="kw">await</span> page.click(<span class="string">"text=登录"</span>);
+    <span class="kw">await</span> expect(page.locator(<span class="string">".error"</span>)).toBeVisible();
+  });
+});
+
+<span class="hl">test.describe</span>(<span class="string">"任务 CRUD"</span>, () => {
+  <span class="hl">test.beforeEach</span>(<span class="kw">async</span> ({ page }) => {
+    <span class="comment">// 先登录</span>
+    <span class="kw">await</span> page.goto(<span class="string">"http://localhost:3000/login"</span>);
+    <span class="kw">await</span> page.fill(<span class="string">'input[name="email"]'</span>, <span class="string">"test@example.com"</span>);
+    <span class="kw">await</span> page.fill(<span class="string">'input[name="password"]'</span>, <span class="string">"123456"</span>);
+    <span class="kw">await</span> page.click(<span class="string">"text=登录"</span>);
+  });
+
+  <span class="hl">test</span>(<span class="string">"创建项目并添加任务"</span>, <span class="kw">async</span> ({ page }) => {
+    <span class="kw">await</span> page.click(<span class="string">"text=新建项目"</span>);
+    <span class="kw">await</span> page.fill(<span class="string">'input[name="name"]'</span>, <span class="string">"学习计划"</span>);
+    <span class="kw">await</span> page.click(<span class="string">"text=创建"</span>);
+    <span class="kw">await</span> expect(page.locator(<span class="string">"text=学习计划"</span>)).toBeVisible();
+  });
+
+  <span class="hl">test</span>(<span class="string">"添加任务并标记完成"</span>, <span class="kw">async</span> ({ page }) => {
+    <span class="kw">await</span> page.click(<span class="string">"text=学习计划"</span>);
+    <span class="kw">await</span> page.fill(<span class="string">'input[name="title"]'</span>, <span class="string">"读一篇论文"</span>);
+    <span class="kw">await</span> page.click(<span class="string">"text=添加"</span>);
+    <span class="kw">await</span> expect(page.locator(<span class="string">"text=读一篇论文"</span>)).toBeVisible();
+    <span class="kw">await</span> page.click(<span class="string">'input[type="checkbox"]'</span>);
+    <span class="comment">// 验证任务显示删除线（完成状态）</span>
+    <span class="kw">await</span> expect(page.locator(<span class="string">".line-through"</span>)).toBeVisible();
+  });
+});
+      </div>
+      <div class="info-cards">
+        <div class="info-card"><h3>运行测试</h3><p><code>npx playwright test</code> — 运行全部测试<br><code>npx playwright test --ui</code> — 图形界面模式<br><code>npx playwright test tests/task-manager.spec.ts</code> — 运行指定文件<br><code>npx playwright test --trace on</code> — 失败时记录详细 trace</p></div>
+        <div class="info-card"><h3>失败排查</h3><p>测试失败自动截图 + 录屏，保存在 <code>test-results/</code>。<br><code>npx playwright show-report</code> 打开 HTML 报告，查看每步的截图和 DOM 快照。<br><code>npx playwright test --debug</code> 逐步调试，逐行执行并高亮操作的元素。</p></div>
+      </div>
+      <p style="margin-top:12px;font-size:13px;color:var(--text-secondary)">💡 <strong>Chrome DevTools MCP vs Playwright：</strong>开发中用 MCP 快速验收（"AI 帮我看下这个页面"），功能稳定后用 Playwright 写回归测试（"每次改代码跑一遍保证没坏"）。两者互补，一个即时验收，一个长期保障。</p>
+    </div></div>
+
+
+
+    <!-- Slide 17: Auth -->
     <div class="slide"><div class="slide-content">
       <span class="section-num">3.6</span>
       <div class="section-label">用户系统</div>
@@ -446,7 +556,7 @@ Next.js 14 + TypeScript + Tailwind CSS + Shadcn/ui + PostgreSQL 16 + Drizzle ORM
       </div>
     </div></div>
 
-    <!-- Slide 16: Deploy -->
+    <!-- Slide 18: Deploy -->
     <div class="slide"><div class="slide-content">
       <span class="section-num">3.7</span>
       <div class="section-label">上线</div>
@@ -458,7 +568,7 @@ Next.js 14 + TypeScript + Tailwind CSS + Shadcn/ui + PostgreSQL 16 + Drizzle ORM
       <p style="margin-top:14px;font-size:13px;color:var(--text-secondary)"><strong>环境变量：</strong>本地用 <code>.env.local</code>（加入 .gitignore），生产环境在 Vercel 控制台设置。敏感信息永不进代码仓库。<br><strong>域名绑定：</strong>Vercel → Settings → Domains → 添加域名 → 配 DNS → 自动 HTTPS。</p>
     </div></div>
 
-    <!-- Slide 17: AI Tips -->
+    <!-- Slide 19: AI Tips -->
     <div class="slide"><div class="slide-content">
       <span class="section-num">3.8</span>
       <div class="section-label">效率翻倍</div>
