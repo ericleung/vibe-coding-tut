@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>附录 · Vibe Coding 教程</title>
+<style>
+  :root {
+    --bg: #FAF7F2; --bg-card: #FFFFFF; --text: #1A1A1A;
+    --text-secondary: #6B6B6B; --accent: #8B6BAE; --accent-hover: #7A5D9E;
+    --accent2: #D97757; --border: #E8E3DD;
+    --shadow: 0 2px 16px rgba(0,0,0,0.06); --shadow-lg: 0 8px 40px rgba(0,0,0,0.08);
+    --radius: 16px; --nav-width: 200px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); overflow: hidden; height: 100vh; }
+  .side-nav {
+    position: fixed; right: 0; top: 0; bottom: 0; width: var(--nav-width);
+    background: rgba(255,255,255,0.85); backdrop-filter: blur(12px);
+    border-left: 1px solid var(--border); padding: 40px 20px; z-index: 100;
+    display: flex; flex-direction: column; gap: 4px; overflow-y: auto;
+  }
+  .side-nav-title { font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 12px; }
+  .side-nav a { text-decoration: none; font-size: 13px; color: var(--text-secondary); padding: 8px 12px; border-radius: 8px; transition: all 0.2s; display: block; font-weight: 500; cursor: pointer; }
+  .side-nav a:hover, .side-nav a.active { background: rgba(139,107,174,0.08); color: var(--accent); }
+  .back-link { display: block; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border); font-size: 13px; color: var(--text-secondary); text-decoration: none; }
+  .back-link:hover { color: var(--accent); }
+  .carousel { height: 100vh; margin-right: var(--nav-width); position: relative; }
+  .slides { display: flex; height: 100%; transition: transform 0.6s cubic-bezier(0.25,0.1,0.25,1); }
+  .slide { min-width: calc(100vw - var(--nav-width)); height: 100vh; display: flex; align-items: center; justify-content: center; padding: 60px 80px; }
+  .slide-content { max-width: 750px; width: 100%; }
+  .section-label { font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 10px; }
+  .section-title { font-size: clamp(26px, 3.8vw, 36px); font-weight: 700; letter-spacing: -0.8px; margin-bottom: 14px; }
+  .section-desc { font-size: 15px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 24px; }
+  .section-num { font-size: 80px; font-weight: 800; color: rgba(139,107,174,0.06); position: absolute; top: 30px; left: 40px; line-height: 1; pointer-events: none; }
+  .info-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .info-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 22px; box-shadow: var(--shadow); }
+  .info-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .info-card p, .info-card li { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+  code { background: rgba(139,107,174,0.08); color: var(--accent); padding: 2px 7px; border-radius: 5px; font-size: 12px; font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace; }
+  .code-block { background: #1A1A2E; color: #E8E3DD; border-radius: 12px; padding: 16px 22px; font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace; font-size: 12px; line-height: 1.7; overflow-x: auto; margin: 12px 0; }
+  .code-block .comment { color: #8B8B8B; }
+  .code-block .cmd { color: #7CB77C; }
+  .code-block .hl { color: #E8966A; }
+  .mini-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .mini-table th { text-align: left; padding: 9px 12px; border-bottom: 2px solid var(--border); font-weight: 600; font-size: 12px; color: var(--text-secondary); }
+  .mini-table td { padding: 9px 12px; border-bottom: 1px solid var(--border); }
+  .faq-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 8px; box-shadow: var(--shadow); }
+  .faq-item .q { font-weight: 600; font-size: 14px; color: var(--accent2); }
+  .faq-item .a { font-size: 13px; color: var(--text-secondary); margin-top: 4px; line-height: 1.5; }
+  .glossary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .glossary-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .glossary-item .term { font-weight: 600; font-size: 13px; }
+  .glossary-item .def { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+  .resource-link { display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; text-decoration: none; color: var(--text); font-size: 14px; transition: all 0.2s; }
+  .resource-link:hover { border-color: var(--accent); box-shadow: var(--shadow); }
+  .resource-link .icon { font-size: 20px; }
+  .indicators { position: fixed; bottom: 32px; left: 50%; transform: translateX(calc(-50% - var(--nav-width)/2)); display: flex; gap: 8px; z-index: 100; }
+  .indicator { width: 24px; height: 3px; border-radius: 2px; background: var(--border); border: none; cursor: pointer; transition: all 0.3s; }
+  .indicator.active { background: var(--accent); width: 36px; }
+  .kbd-hint { position: fixed; bottom: 52px; left: 50%; transform: translateX(calc(-50% - var(--nav-width)/2)); font-size: 11px; color: #ccc; z-index: 99; }
+  .scrollable .slide-content { max-height: 80vh; overflow-y: auto; padding-right: 12px; }
+  .scrollable .slide-content::-webkit-scrollbar { width: 6px; }
+  .scrollable .slide-content::-webkit-scrollbar-track { background: transparent; }
+  .scrollable .slide-content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  @media (max-width: 768px) {
+    :root { --nav-width: 0px; }
+    .side-nav { display: none; }
+    .carousel { margin-right: 0; }
+    .slide { min-width: 100vw; padding: 60px 24px; }
+    .info-cards, .glossary-grid { grid-template-columns: 1fr; }
+    .section-num { display: none; }
+    .indicators, .kbd-hint { transform: translateX(-50%); }
+  }
+</style>
+</head>
+<body>
+<nav class="side-nav" id="sideNav">
+  <div class="side-nav-title">附录</div>
+  <a class="active" data-index="0">命令速查 · 启动</a>
+  <a data-index="1">命令速查 · 项目</a>
+  <a data-index="2">OpenSpec 命令详解</a>
+  <a data-index="3">用户故事编写技巧</a>
+  <a data-index="4">常见报错 FAQ</a>
+  <a data-index="5">推荐学习资源</a>
+  <a data-index="6">术语表（一）</a>
+  <a data-index="7">术语表（二）</a>
+  <a href="index.html" class="back-link">← 返回首页</a>
+</nav>
+
+<div class="carousel" id="carousel">
+  <div class="slides" id="slides">
+
+<!-- Slide 1: Commands - Launch & Model -->
+    <div class="slide"><div class="slide-content">
+      <span class="section-num">A</span>
+      <div class="section-label">Reference · 启动与模型</div>
+      <h2 class="section-title">常用 Claude Code 命令速查（一）</h2>
+      <table class="mini-table">
+        <tr><th>命令</th><th>说明</th></tr>
+        <tr><td><code>claude</code></td><td>启动交互式对话</td></tr>
+        <tr><td><code>claude "prompt"</code></td><td>非交互方式执行一条 prompt</td></tr>
+        <tr><td><code>claude --model opus</code></td><td>指定模型启动（opus/sonnet/haiku）</td></tr>
+        <tr><td><code>claude --model sonnet</code></td><td>使用 Sonnet 模型启动（更快更便宜）</td></tr>
+        <tr><td><code>/clear</code></td><td>清空对话历史，重新开始</td></tr>
+        <tr><td><code>/compact</code></td><td>压缩对话历史，释放上下文空间</td></tr>
+        <tr><td><code>/fast</code></td><td>切换快速模式（Opus 4.6）</td></tr>
+        <tr><td><code>/exit</code> 或 <code>Ctrl+C</code></td><td>退出 Claude Code</td></tr>
+      </table>
+    </div></div>
+
+    <!-- Slide 2: Commands - Project & Tools -->
+    <div class="slide"><div class="slide-content">
+      <span class="section-num">A</span>
+      <div class="section-label">Reference · 项目与权限</div>
+      <h2 class="section-title">常用 Claude Code 命令速查（二）</h2>
+      <table class="mini-table">
+        <tr><th>命令</th><th>说明</th></tr>
+        <tr><td><code>/init</code></td><td>为当前项目生成/更新 CLAUDE.md</td></tr>
+        <tr><td><code>/review</code></td><td>Review 当前项目的变更（未提交的文件）</td></tr>
+        <tr><td><code>/doctor</code></td><td>诊断 Claude Code 配置问题</td></tr>
+        <tr><td><code>/permissions</code></td><td>查看和管理工具权限设置</td></tr>
+        <tr><td><code>/config</code></td><td>打开设置界面（主题、模型等）</td></tr>
+        <tr><td><code>/status</code></td><td>查看当前会话状态</td></tr>
+        <tr><td><code>/cost</code></td><td>查看当前会话的 API 费用</td></tr>
+        <tr><td><code>/help</code></td><td>显示帮助信息</td></tr>
+      </table>
+    </div></div>
+
+    <!-- Slide 3: OpenSpec Commands -->
+    <div class="slide scrollable"><div class="slide-content">
+      <span class="section-num">E</span>
+      <div class="section-label">Reference</div>
+      <h2 class="section-title">OpenSpec 命令详解</h2>
+      <p class="section-desc">OpenSpec 通过 Claude Code 内的<strong>斜杠命令</strong>触发，按 4 阶段工作流运行。全部命令以 <code>/opsx:</code> 开头。</p>
+      <table class="mini-table" style="margin-bottom:12px">
+        <tr><th style="width:8%">阶段</th><th style="width:28%">命令</th><th>作用</th></tr>
+        <tr><td><strong>提案</strong></td><td><code>/opsx:propose</code></td><td>描述需求 → AI 自动生成 proposal.md + tasks.md + delta specs</td></tr>
+        <tr><td><strong>探索</strong></td><td><code>/opsx:explore</code></td><td>先讨论思路、理清需求，再决定是否正式提案（不会创建文件）</td></tr>
+        <tr><td><strong>实施</strong></td><td><code>/opsx:apply</code></td><td>AI 逐项执行 tasks.md 清单，不超出 spec 范围</td></tr>
+        <tr><td><strong>验证</strong></td><td><code>/opsx:verify</code></td><td>检查代码实现是否与 proposal/specs 一致</td></tr>
+        <tr><td><strong>归档</strong></td><td><code>/opsx:archive</code></td><td>delta specs 合并进主规范，变更移到 archive/</td></tr>
+        <tr><td><strong>同步</strong></td><td><code>/opsx:sync</code></td><td>手动把 delta specs 合并进主规范（不归档变更本身）</td></tr>
+        <tr><td><strong>批量</strong></td><td><code>/opsx:bulk-archive</code></td><td>一次性归档多个已完成的变更</td></tr>
+        <tr><td><strong>入门</strong></td><td><code>/opsx:onboard</code></td><td>交互式新手引导，一步步教你用 OpenSpec</td></tr>
+      </table>
+      <table class="mini-table" style="margin-bottom:14px">
+        <tr><th style="width:28%">扩展命令</th><th>作用</th></tr>
+        <tr><td><code>/opsx:new</code></td><td>快速创建变更脚手架（跳过详细 planning，适合小改动）</td></tr>
+        <tr><td><code>/opsx:continue</code></td><td>按依赖关系继续生成下一份 artifact（逐轮对话模式）</td></tr>
+        <tr><td><code>/opsx:ff</code></td><td>快进模式：一次性生成所有 planning artifacts（无需逐轮确认）</td></tr>
+      </table>
+      <div class="info-cards">
+        <div class="info-card"><h3>CLI 初始化命令</h3><p><code>npm install -g @fission-ai/openspec@latest</code> 安装<br><code>openspec init</code> 在项目根目录初始化框架（生成 openspec/ 目录和斜杠命令）<br>前提：Node.js ≥ 20.19.0 + Git 仓库</p></div>
+        <div class="info-card"><h3>典型使用流程</h3><p>1. <code>/opsx:propose</code> "我要增加用户注册功能"<br>2. 人工审阅 proposal.md 和 tasks.md<br>3. <code>/opsx:apply</code> 让 AI 逐个 task 实现<br>4. <code>/opsx:verify</code> 检查是否合规范<br>5. <code>/opsx:archive</code> 归档，规范入库</p></div>
+      </div>
+    </div></div>
+
+    <!-- Slide 4: User Story Writing Tips -->
+    <div class="slide scrollable"><div class="slide-content">
+      <span class="section-num">F</span>
+      <div class="section-label">Best Practices</div>
+      <h2 class="section-title">用户故事编写技巧</h2>
+      <p class="section-desc">用户故事是 OpenSpec 的核心——好的故事让 AI 准确理解"谁要什么、为什么"。差的用户故事是 AI 跑偏的首要原因。</p>
+      <div class="compare-row" style="margin-bottom:18px">
+        <div class="compare-col good"><h4>✅ 好的用户故事</h4><p>"作为一个<strong>未注册用户</strong>，我想要<strong>用邮箱注册账号</strong>，以便<strong>保存我的个人设置和数据</strong>"</p><p style="margin-top:8px;font-size:12px;color:var(--text-secondary)">→ 角色明确 / 行为具体 / 目的清晰</p></div>
+        <div class="compare-col bad"><h4>❌ 差的用户故事</h4><p>"用户能登录系统"</p><p style="margin-top:8px;font-size:12px;color:var(--text-secondary)">→ 没说明什么用户 / 怎么登录（邮箱？手机？） / 为什么需要登录</p></div>
+      </div>
+      <div class="info-cards">
+        <div class="info-card"><h3>标准公式</h3><p><strong>作为</strong> [具体角色] ，<strong>我想要</strong> [具体行为] ，<strong>以便</strong> [达成的目标/价值] 。<br>三个要素一个都不能少——角色让 AI 知道权限边界，行为是功能本身，目标是验收测试的依据。</p></div>
+        <div class="info-card"><h3>常见错误</h3><p>1. 角色太模糊（"用户"→ 应该区分管理员/普通用户/游客）<br>2. 行为太大包大揽（"管理所有数据"→ 拆成增删改查）<br>3. 缺少"以便"（没有目的的 story 无法判断优先级）</p></div>
+        <div class="info-card"><h3>验收标准怎么写</h3><p>每条用户故事应配 2-5 条验收标准，用<strong>"可测试"</strong>的语言写：输入 X → 期望看到 Y。<br>例如："输入未注册的邮箱和正确格式的密码，点击注册按钮，页面跳转到首页，显示'注册成功'"</p></div>
+        <div class="info-card"><h3>粒度指南</h3><p>一条用户故事 = 一个独立可交付的功能点。注册是注册，登录是登录，找回密码是找回密码——各写一条。如果一条 story 描述超过 3 句话，就该拆了。</p></div>
+      </div>
+    </div></div>
+
+    <!-- Slide 5: FAQ -->
+    <div class="slide scrollable"><div class="slide-content">
+      <span class="section-num">B</span>
+      <div class="section-label">Troubleshooting</div>
+      <h2 class="section-title">常见报错 FAQ</h2>
+      <div class="faq-item"><div class="q">Q: 'claude' is not recognized</div><div class="a">npm 全局安装目录不在 PATH 中。<code>npm config get prefix</code> 查看路径，加到系统环境变量 PATH。</div></div>
+      <div class="faq-item"><div class="q">Q: ANTHROPIC_API_KEY is not set</div><div class="a">API Key 未配置。检查 <code>~/.bashrc</code> 中的 export 是否正确，或运行 <code>source ~/.bashrc</code> 重新加载。</div></div>
+      <div class="faq-item"><div class="q">Q: Docker Desktop 启动后一直转圈</div><div class="a">WSL2 未正确安装。PowerShell 管理员运行 <code>wsl --update</code>，重启 Docker Desktop。</div></div>
+      <div class="faq-item"><div class="q">Q: Permission denied (publickey)</div><div class="a">SSH Key 未添加到 GitHub。运行 <code>cat ~/.ssh/id_ed25519.pub</code>，内容粘贴到 GitHub → Settings → SSH Keys。</div></div>
+      <div class="faq-item"><div class="q">Q: npm ERR! code EACCES</div><div class="a">全局安装权限错误。检查 <code>npm config get prefix</code> 指向的目录是否有写权限。</div></div>
+      <div class="faq-item"><div class="q">Q: Windows 禁止运行脚本（无法加载文件 npm.ps1）</div><div class="a">PowerShell 默认执行策略 Restricted 禁止运行脚本。管理员 PowerShell 运行 <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code>，输入 Y 确认。验证：<code>Get-ExecutionPolicy</code> 应输出 RemoteSigned。</div></div>
+      <div class="faq-item"><div class="q">Q: AI 生成代码后项目跑不起来</div><div class="a">复制完整报错 → 贴给 Claude Code → "你刚才写的代码运行后报了这个错，请修复"。同一问题 3 次不行就 <code>/clear</code> 重来。</div></div>
+      <div class="faq-item"><div class="q">Q: AI 忘记上下文、开始跑偏</div><div class="a">使用 <code>/compact</code> 压缩历史。在新 prompt 开头重申技术栈和当前目标。严重跑偏就 <code>/clear</code>。</div></div>
+    </div></div>
+
+    <!-- Slide 6: Resources -->
+    <div class="slide"><div class="slide-content">
+      <span class="section-num">C</span>
+      <div class="section-label">Links</div>
+      <h2 class="section-title">推荐学习资源</h2>
+      <p class="section-desc">这些都是配合 Vibe Coding 学习的最佳资料，按需查阅。</p>
+      <div class="info-cards">
+        <div class="info-card"><h3>官方文档（必读）</h3><p>Claude Code 文档：docs.anthropic.com<br>Next.js 教程：nextjs.org/learn<br>Tailwind CSS：tailwindcss.com/docs<br>Drizzle ORM：orm.drizzle.team<br>Playwright：playwright.dev<br>Docker 入门：docs.docker.com/get-started</p></div>
+        <div class="info-card"><h3>社区</h3><p>Anthropic Discord：discord.gg/anthropic<br>GitHub Issues：github.com/anthropics/claude-code<br>V2EX / 知乎 / 掘金 搜索 "Claude Code" "vibe coding"</p></div>
+      </div>
+      <p style="margin-top:16px;font-size:13px;color:var(--text-secondary)">视频教程：YouTube 搜索 "Claude Code tutorial" · Bilibili 搜索 "vibe coding" 或 "Claude Code 教程"</p>
+    </div></div>
+
+    <!-- Slide 7: Glossary 1 -->
+    <div class="slide"><div class="slide-content">
+      <span class="section-num">D</span>
+      <div class="section-label">Glossary</div>
+      <h2 class="section-title">术语表（一）</h2>
+      <div class="glossary-grid">
+        <div class="glossary-item"><div class="term">API</div><div class="def">程序的"接线口"，前后端通过 API 通信</div></div>
+        <div class="glossary-item"><div class="term">App Router</div><div class="def">Next.js 13+ 路由系统，用文件夹定义 URL</div></div>
+        <div class="glossary-item"><div class="term">Client Component</div><div class="def">在浏览器中运行的 React 组件</div></div>
+        <div class="glossary-item"><div class="term">Cookie</div><div class="def">浏览器存储的小段数据，每次请求自动发送</div></div>
+        <div class="glossary-item"><div class="term">CRUD</div><div class="def">Create, Read, Update, Delete — 增删改查</div></div>
+        <div class="glossary-item"><div class="term">CSR</div><div class="def">Client-Side Rendering — 在浏览器中渲染</div></div>
+        <div class="glossary-item"><div class="term">Docker Compose</div><div class="def">用 YAML 文件定义和启动多个容器</div></div>
+        <div class="glossary-item"><div class="term">E2E</div><div class="def">End-to-End — 模拟用户操作的测试</div></div>
+        <div class="glossary-item"><div class="term">Foreign Key</div><div class="def">外键，引用另一张表的主键</div></div>
+        <div class="glossary-item"><div class="term">JWT</div><div class="def">JSON Web Token — 加密的用户凭证</div></div>
+      </div>
+    </div></div>
+
+    <!-- Slide 8: Glossary 2 -->
+    <div class="slide scrollable"><div class="slide-content">
+      <span class="section-num">D</span>
+      <div class="section-label">Glossary</div>
+      <h2 class="section-title">术语表（二）</h2>
+      <div class="glossary-grid">
+        <div class="glossary-item"><div class="term">Layout</div><div class="def">Next.js 中包裹子页面的布局组件</div></div>
+        <div class="glossary-item"><div class="term">localStorage</div><div class="def">浏览器中持久存储数据的 API</div></div>
+        <div class="glossary-item"><div class="term">MCP</div><div class="def">Model Context Protocol — AI 调用外部工具</div></div>
+        <div class="glossary-item"><div class="term">Middleware</div><div class="def">请求处理中间层，用于鉴权、重定向</div></div>
+        <div class="glossary-item"><div class="term">Migration</div><div class="def">把 Schema 变更应用到数据库</div></div>
+        <div class="glossary-item"><div class="term">OAuth</div><div class="def">"用 GitHub 登录"这种第三方授权</div></div>
+        <div class="glossary-item"><div class="term">ORM</div><div class="def">用代码操作数据库，不用手写 SQL</div></div>
+        <div class="glossary-item"><div class="term">Primary Key</div><div class="def">表中每行数据的唯一标识</div></div>
+        <div class="glossary-item"><div class="term">Schema</div><div class="def">数据库表结构的定义</div></div>
+        <div class="glossary-item"><div class="term">Server Action</div><div class="def">Next.js 中在服务端执行的函数</div></div>
+        <div class="glossary-item"><div class="term">SSG / SSR</div><div class="def">静态生成 / 服务端渲染</div></div>
+        <div class="glossary-item"><div class="term">Session</div><div class="def">服务器记住用户登录状态的方式</div></div>
+        <div class="glossary-item"><div class="term">TypeScript</div><div class="def">带类型标注的 JavaScript</div></div>
+        <div class="glossary-item"><div class="term">Webhook</div><div class="def">事件触发时自动发送 HTTP 请求</div></div>
+      </div>
+    </div></div>
+
+    
+  </div>
+</div>
+<div class="indicators" id="indicators"></div>
+<div class="kbd-hint">← → 键盘切换 · 点击圆点跳转 · 右侧目录导航</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const slidesContainer = document.getElementById('slides');
+const indicatorsContainer = document.getElementById('indicators');
+const navLinks = document.querySelectorAll('.side-nav a[data-index]');
+let current = 0, isTransitioning = false;
+
+slides.forEach((_, i) => {
+  const btn = document.createElement('button');
+  btn.className = 'indicator' + (i === 0 ? ' active' : '');
+  btn.onclick = () => goTo(i);
+  indicatorsContainer.appendChild(btn);
+});
+
+function goTo(index) {
+  if (isTransitioning || index === current || index < 0 || index >= slides.length) return;
+  isTransitioning = true;
+  current = index;
+  slidesContainer.style.transform = `translateX(-${current * (window.innerWidth - 200)}px)`;
+  document.querySelectorAll('.indicator').forEach((d, i) => d.classList.toggle('active', i === current));
+  navLinks.forEach(a => a.classList.toggle('active', parseInt(a.dataset.index) === current));
+  setTimeout(() => isTransitioning = false, 600);
+}
+
+navLinks.forEach(a => a.addEventListener('click', () => goTo(parseInt(a.dataset.index))));
+
+window.addEventListener('resize', () => {
+  slidesContainer.style.transition = 'none';
+  slidesContainer.style.transform = `translateX(-${current * (window.innerWidth - 200)}px)`;
+  setTimeout(() => slidesContainer.style.transition = 'transform 0.6s cubic-bezier(0.25,0.1,0.25,1)', 50);
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') goTo(current + 1);
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') goTo(current - 1);
+});
+
+let touchStartX = 0;
+document.addEventListener('touchstart', e => touchStartX = e.changedTouches[0].screenX);
+document.addEventListener('touchend', e => {
+  const diff = touchStartX - e.changedTouches[0].screenX;
+  if (Math.abs(diff) > 50) goTo(current + (diff > 0 ? 1 : -1));
+});
+</script>
+</body>
+</html>

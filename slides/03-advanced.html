@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>深入进阶篇 · Vibe Coding 教程</title>
+<style>
+  :root {
+    --bg: #FAF7F2; --bg-card: #FFFFFF; --text: #1A1A1A;
+    --text-secondary: #6B6B6B; --accent: #4A7DB5; --accent-hover: #3A6D9F;
+    --accent2: #8B6BAE; --border: #E8E3DD;
+    --shadow: 0 2px 16px rgba(0,0,0,0.06); --shadow-lg: 0 8px 40px rgba(0,0,0,0.08);
+    --radius: 16px; --nav-width: 200px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); overflow: hidden; height: 100vh; }
+  .side-nav {
+    position: fixed; right: 0; top: 0; bottom: 0; width: var(--nav-width);
+    background: rgba(255,255,255,0.85); backdrop-filter: blur(12px);
+    border-left: 1px solid var(--border); padding: 40px 20px; z-index: 100;
+    display: flex; flex-direction: column; gap: 2px; overflow-y: auto;
+  }
+  .side-nav-title { font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 12px; }
+  .side-nav a { text-decoration: none; font-size: 12px; color: var(--text-secondary); padding: 7px 10px; border-radius: 7px; transition: all 0.2s; display: block; font-weight: 500; cursor: pointer; }
+  .side-nav a:hover, .side-nav a.active { background: rgba(74,125,181,0.08); color: var(--accent); }
+  .back-link { display: block; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border); font-size: 13px; color: var(--text-secondary); text-decoration: none; }
+  .back-link:hover { color: var(--accent); }
+  .carousel { height: 100vh; margin-right: var(--nav-width); position: relative; }
+  .slides { display: flex; height: 100%; transition: transform 0.6s cubic-bezier(0.25,0.1,0.25,1); }
+  .slide { min-width: calc(100vw - var(--nav-width)); height: 100vh; display: flex; align-items: center; justify-content: center; padding: 60px 80px; }
+  .slide-content { max-width: 750px; width: 100%; }
+  .section-label { font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 10px; }
+  .section-title { font-size: clamp(26px, 3.8vw, 38px); font-weight: 700; letter-spacing: -0.8px; margin-bottom: 14px; }
+  .section-desc { font-size: 15px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 24px; }
+  .section-num { font-size: 80px; font-weight: 800; color: rgba(74,125,181,0.06); position: absolute; top: 30px; left: 40px; line-height: 1; pointer-events: none; }
+  .info-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .info-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 24px; box-shadow: var(--shadow); }
+  .info-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .info-card p, .info-card li { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+  code { background: rgba(74,125,181,0.08); color: var(--accent); padding: 2px 7px; border-radius: 5px; font-size: 12px; font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace; }
+  .code-block { background: #1A1A2E; color: #E8E3DD; border-radius: 12px; padding: 16px 22px; font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace; font-size: 12px; line-height: 1.7; overflow-x: auto; margin: 12px 0; }
+  .code-block .comment { color: #8B8B8B; }
+  .code-block .cmd { color: #7CB77C; }
+  .code-block .string { color: #E8966A; }
+  .code-block .hl { color: #E8966A; }
+  .code-block .kw { color: #6E9FD4; }
+  .bullet-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .bullet-list li { padding-left: 18px; position: relative; font-size: 14px; line-height: 1.5; }
+  .bullet-list li::before { content: '·'; position: absolute; left: 4px; color: var(--accent); font-weight: 700; font-size: 18px; line-height: 1.3; }
+  .mini-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .mini-table th { text-align: left; padding: 9px 12px; border-bottom: 2px solid var(--border); font-weight: 600; font-size: 12px; color: var(--text-secondary); }
+  .mini-table td { padding: 9px 12px; border-bottom: 1px solid var(--border); }
+  .tech-stack { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0; }
+  .tech-tag { background: rgba(74,125,181,0.08); color: var(--accent); padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+  .principle-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 8px; box-shadow: var(--shadow); display: flex; gap: 14px; align-items: flex-start; }
+  .principle-card .num { font-size: 22px; font-weight: 800; color: var(--accent); flex-shrink: 0; opacity: 0.5; }
+  .principle-card h3 { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+  .principle-card p { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+  .indicators { position: fixed; bottom: 32px; left: 50%; transform: translateX(calc(-50% - var(--nav-width)/2)); display: flex; gap: 8px; z-index: 100; }
+  .indicator { width: 24px; height: 3px; border-radius: 2px; background: var(--border); border: none; cursor: pointer; transition: all 0.3s; }
+  .indicator.active { background: var(--accent); width: 36px; }
+  .kbd-hint { position: fixed; bottom: 52px; left: 50%; transform: translateX(calc(-50% - var(--nav-width)/2)); font-size: 11px; color: #ccc; z-index: 99; }
+    .scrollable .slide-content { max-height: 80vh; overflow-y: auto; padding-right: 12px; }
+  .scrollable .slide-content::-webkit-scrollbar { width: 6px; }
+  .scrollable .slide-content::-webkit-scrollbar-track { background: transparent; }
+  .scrollable .slide-content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  
+@media (max-width: 768px) {
+    :root { --nav-width: 0px; }
+    .side-nav { display: none; }
+    .carousel { margin-right: 0; }
+    .slide { min-width: 100vw; padding: 60px 24px; }
+    .info-cards { grid-template-columns: 1fr; }
+    .section-num { display: none; }
+    .indicators, .kbd-hint { transform: translateX(-50%); }
+  }
+</style>
+</head>
+<body>
+<nav class="side-nav" id="sideNav">
+  <div class="side-nav-title">深入进阶篇</div>
+  <a class="active" data-index="0">OpenSpec 概念与结构</a>
+  <a data-index="1">OpenSpec 工作流与命令</a>
+  <a data-index="2">Next.js 核心概念</a>
+  <a data-index="3">Tailwind CSS</a>
+  <a data-index="4">Shadcn/ui</a>
+  <a data-index="5">PostgreSQL + Drizzle</a>
+  <a data-index="6">pgAdmin & Docker Compose</a>
+  <a data-index="7">ChromeDevToolsMCP & Playwright</a>
+  <a data-index="8">全栈实战概览</a>
+  <a data-index="9">实战① 编写用户故事</a>
+  <a data-index="10">实战② 发起提案</a>
+  <a data-index="11">实战③ 实施（上）</a>
+  <a data-index="12">实战③ 实施（下）</a>
+  <a data-index="13">实战④ 验证归档</a>
+  <a data-index="14">鉴权入门</a>
+  <a data-index="15">部署 & 运维</a>
+  <a data-index="16">AI 协作进阶技巧</a>
+  <a href="index.html" class="back-link">← 返回首页</a>
+</nav>
+
+<div class="carousel" id="carousel">
+  <div class="slides" id="slides">
+
+    <!-- Slide 1: OpenSpec - Concept & Structure -->
+    <div class="slide"><div class="slide-content">
+      <span class="section-num">3.1</span>
+      <div class="section-label">规范驱动开发</div>
+      <h2 class="section-title">OpenSpec 概念与结构</h2>
+      <p class="section-desc">OpenSpec 是 Fission-AI 开源的<strong>规范驱动开发（SDD）</strong>框架，把 vibe coding 从"凭感觉写 prompt"升级为"按规范执行"——让 AI 有章可循，产出可审计、可复现。</p>
+      <div class="info-cards">
+        <div class="info-card"><h3>解决什么问题？</h3><p>一句话 prompt → AI 容易遗漏或跑偏。OpenSpec 让每次改动都有 proposal（为什么要改）、tasks（怎么改）、specs（改什么）三份文档。AI 对着文档执行，不瞎猜。</p></div>
+        <div class="info-card"><h3>安装</h3><p><code>npm install -g @fission-ai/openspec@latest</code><br>项目根目录运行 <code>openspec init</code> 初始化框架。<br>前提：Node.js ≥ 20.19.0 + Git 仓库。</p></div>
+      </div>
+      <div class="code-block" style="margin-top:14px">
+<span class="comment"># 初始化后的项目结构</span>
+<span class="cmd">openspec</span>/
+├── <span class="cmd">specs</span>/            <span class="comment"># 主规范（source of truth）</span>
+│   └── [功能名]/
+│       └── <span class="cmd">spec.md</span>
+└── <span class="cmd">changes</span>/         <span class="comment"># 变更提案</span>
+    ├── [变更名]/      <span class="comment"># 活跃的变更</span>
+    │   ├── <span class="cmd">proposal.md</span>   <span class="comment"># "为什么要改"和"改什么"</span>
+    │   ├── <span class="cmd">tasks.md</span>      <span class="comment"># 实施清单</span>
+    │   └── <span class="cmd">specs</span>/        <span class="comment"># delta 规范（差异补丁）</span>
+    └── <span class="cmd">archive</span>/       <span class="comment"># 已归档的历史变更</span>
+      </div>
+    </div></div>
+
+    <!-- Slide 2: OpenSpec - Workflow & Commands -->
+    <div class="slide"><div class="slide-content">
+      <span class="section-num">3.1</span>
+      <div class="section-label">规范驱动开发</div>
+      <h2 class="section-title">OpenSpec 工作流与斜杠命令</h2>
+      <p class="section-desc">OpenSpec 的核心是四阶段工作流。所有操作通过 Claude Code 里的<strong>斜杠命令</strong>（slash command）触发，不需要记 CLI 参数。</p>
+      <table class="mini-table" style="margin-bottom:16px">
+        <tr><th style="width:12%">阶段</th><th style="width:28%">斜杠命令</th><th>做什么</th></tr>
+        <tr><td><strong>1. 提案</strong></td><td><code>/opsx:propose</code></td><td>创建变更提案：生成 proposal.md + tasks.md + delta specs</td></tr>
+        <tr><td><strong>2. 审查</strong></td><td>（人工 review）</td><td>人审阅 proposal.md 和 tasks.md，确认无误后再让 AI 实施</td></tr>
+        <tr><td><strong>3. 实施</strong></td><td><code>/opsx:apply</code></td><td>AI 严格按 tasks.md 清单逐项执行，不超出 spec 范围</td></tr>
+        <tr><td><strong>4. 归档</strong></td><td><code>/opsx:archive</code></td><td>把 delta specs 合并进主规范，变更移到 archive/，成为新的 source of truth</td></tr>
+      </table>
+      <div class="info-cards">
+        <div class="info-card"><h3>辅助命令</h3><p><code>/opsx:explore</code> 先想清楚再提交 · <code>/opsx:verify</code> 检查实施是否匹配规范 · <code>/opsx:sync</code> 手动合并 delta → main · <code>/opsx:onboard</code> 交互式入门教程。</p></div>
+        <div class="info-card"><h3>使用流程</h3><p>1. <code>/opsx:propose</code> → 描述需求，AI 生成提案<br>2. 人审阅 proposal.md + tasks.md<br>3. <code>/opsx:apply</code> → AI 按 tasks 逐项写代码<br>4. <code>/opsx:archive</code> → 归档，规范入库</p></div>
+      </div>
+      <p style="margin-top:12px;font-size:13px;color:var(--text-secondary)">💡 <strong>白话理解：</strong>propose = 写需求文档 → review = 确认需求 → apply = AI 按文档开发 → archive = 代码和文档一起存好。每一步都有迹可循，不再是"AI 你到底干了什么"的黑盒。</p>
+    </div></div>
+
+    <!-- Slide 3: Next.js -->
+    <div class="slide"><div class="slide-content">
+      <span class="section-num">3.2</span>
+      <div class="section-label">全栈框架</div>
+      <h2 class="section-title">Next.js 核心概念</h2>
+      <p class="section-desc">在一个项目里同时写前端页面和后端接口。Vibe Coding 首选——AI 训练数据多、Vercel 一键部署。</p>
+      <div class="info-cards">
+        <div class="info-card"><h3>文件即路由</h3><p>文件夹结构直接决定 URL：<code>src/app/about/page.tsx</code> → <code>/about</code>。不需要配置路由表。</p></div>
+        <div class="info-card"><h3>服务端 vs 客户端</h3><p>默认在服务端渲染（可查数据库）。需要交互时加 <code>"use client"</code> 在文件顶部。</p></div>
+      </div>
+      <div class="code-block" style="margin-top:14px">
+<span class="comment">// src/app/api/tasks/route.ts — API Route（后端接口）</span>
+<span class="kw">export async function</span> <span class="cmd">GET</span>() {
+  <span class="kw">return</span> NextResponse.json({ <span class="hl">message</span>: <span class="string">"Hello"</span> });
+}
+<span class="kw">export async function</span> <span class="cmd">POST</span>(<span class="hl">request</span>: Request) {
+  <span class="kw">const</span> <span class="hl">body</span> = <span class="kw">await</span> <span class="hl">request</span>.json();
+  <span class="comment">// 保存到数据库...</span>
+}
+      </div>
+      <p style="margin-top:10px;font-size:13px;color:var(--text-secondary)"><code>layout.tsx</code> = 页面外壳（导航栏、页脚）。<code>page.tsx</code> = 具体页面内容。App Router 自动嵌套。</p>
+    </div></div>
+
+    <!-- Slide 4: Tailwind CSS -->
+    <div class="slide"><div class="slide-content">
+      <span class="section-num">3.3</span>
+      <div class="section-label">样式方案</div>
+      <h2 class="section-title">Tailwind CSS 入门</h2>
+      <p class="section-desc">用 class 直接在 HTML 里写样式，不需要在 CSS 和 HTML 之间来回跳。AI 生成的 Tailwind class 非常准确。</p>
+      <div class="code-block">
+&lt;<span class="kw">button</span> <span class="hl">class</span>=<span class="string">"bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition"</span>&gt;
+  提交
+&lt;/<span class="kw">button</span>&gt;
+      </div>
+      <table class="mini-table" style="margin-top:14px">
+        <tr><th>类别</th><th>常用 class</th></tr>
+        <tr><td>布局</td><td><code>flex</code> <code>grid</code> <code>grid-cols-{n}</code> <code>gap-{n}</code></td></tr>
+        <tr><td>间距</td><td><code>p-{n}</code> <code>px-{n}</code> <code>m-{n}</code> <code>mx-auto</code></td></tr>
+        <tr><td>颜色</td><td><code>bg-white</code> <code>bg-blue-500</code> <code>text-gray-900</code></td></tr>
+        <tr><td>圆角/阴影</td><td><code>rounded-lg</code> <code>rounded-full</code> <code>shadow-md</code></td></tr>
+        <tr><td>响应式</td><td><code>sm:</code> ≥640px · <code>md:</code> ≥768px · <code>lg:</code> ≥1024px</td></tr>
+      </table>
+    </div></div>
+
+    <!-- Slide 5: Shadcn/ui -->
+    <div class="slide"><div class="slide-content">
+      <span class="section-num">3.3.5</span>
+      <div class="section-label">组件库</div>
+      <h2 class="section-title">Shadcn/ui 入门</h2>
+      <p class="section-desc">基于 Radix UI + Tailwind CSS 的组件库。"复制粘贴"而非 npm install——源码直接出现在你项目里，可以随便改。</p>
+      <div class="info-cards">
+        <div class="info-card"><h3>初始化</h3><p><code>npx shadcn-ui@latest init</code><br>选择 Default 风格、Slate 基础色、CSS Variables → Yes</p></div>
+        <div class="info-card"><h3>安装组件</h3><p><code>npx shadcn-ui@latest add button</code><br>→ 源码出现在 <code>components/ui/button.tsx</code><br>一次装多个：<code>add card dialog form table</code></p></div>
+      </div>
+      <p style="margin-top:14px;font-size:13px;color:var(--text-secondary)">常用组件：Button（6 种 variant）、Dialog 对话框、Form 表单、Table 表格、DropdownMenu 下拉菜单。<strong>Blocks</strong>：完整页面模板（Dashboard、Login、Settings），直接复制即用。</p>
+    </div></div>
+
+    <!-- Slide 6: PostgreSQL + Drizzle -->
+    <div class="slide"><div class="slide-content">
+      <span class="section-num">3.4</span>
+      <div class="section-label">数据库</div>
+      <h2 class="section-title">PostgreSQL + Drizzle ORM</h2>
+      <p class="section-desc">Postgres 是世界上最先进的开源关系型数据库。Drizzle 让你用 TypeScript 操作数据库，不用手写 SQL。</p>
+      <div class="code-block">
+<span class="comment">// src/db/schema.ts — 用 TypeScript 定义表结构</span>
+<span class="kw">export const</span> users = pgTable(<span class="string">"users"</span>, {
+  id: serial(<span class="string">"id"</span>).primaryKey(),
+  email: text(<span class="string">"email"</span>).unique().notNull(),
+  name: text(<span class="string">"name"</span>).notNull(),
+});
+<span class="kw">export const</span> tasks = pgTable(<span class="string">"tasks"</span>, {
+  id: serial(<span class="string">"id"</span>).primaryKey(),
+  title: text(<span class="string">"title"</span>).notNull(),
+  completed: boolean(<span class="string">"completed"</span>).default(<span class="cmd">false</span>),
+  userId: integer(<span class="string">"user_id"</span>).references(() => users.id),
+});
+      </div>
+      <div class="info-cards" style="margin-top:14px">
+        <div class="info-card"><h3>CRUD 操作</h3><p><code>db.insert(tasks).values({...})</code><br><code>db.select().from(tasks).where(...)</code><br><code>db.update(tasks).set({...}).where(...)</code><br><code>db.delete(tasks).where(...)</code></p></div>
+        <div class="info-card"><h3>迁移命令</h3><p><code>npx drizzle-kit generate</code> 生成迁移文件<br><code>npx drizzle-kit migrate</code> 应用到数据库</p></div>
+      </div>
+    </div></div>
+
+    <!-- Slide 7: pgAdmin & Docker Compose -->
+    <div class="slide"><div class="slide-content">
+      <span class="section-num">3.4</span>
+      <div class="section-label">数据库工具</div>
+      <h2 class="section-title">pgAdmin4 & Docker Compose</h2>
+      <p class="section-desc">pgAdmin 是 Postgres 的 Web 管理界面——图形化浏览数据库、查看表结构、执行 SQL，不用敲命令。</p>
+      <div class="code-block">
+<span class="comment"># docker-compose.yml — 一条命令启动 Postgres + pgAdmin</span>
+<span class="hl">services</span>:
+  <span class="hl">postgres</span>:
+    <span class="hl">image</span>: <span class="string">postgres:16</span>
+    <span class="hl">environment</span>:
+      <span class="hl">POSTGRES_PASSWORD</span>: <span class="string">123456</span>
+      <span class="hl">POSTGRES_DB</span>: <span class="string">myapp</span>
+    <span class="hl">ports</span>: [<span class="string">"5432:5432"</span>]
+  <span class="hl">pgadmin</span>:
+    <span class="hl">image</span>: <span class="string">dpage/pgadmin4</span>
+    <span class="hl">ports</span>: [<span class="string">"5050:80"</span>]
+<span class="comment"># docker compose up -d  ← 全部启动</span>
+      </div>
+      <p style="margin-top:12px;font-size:13px;color:var(--text-secondary)">启动后浏览器打开 <code>http://localhost:5050</code> → 登录 pgAdmin → 添加 Server → 浏览数据库和表、执行 SQL、导入导出数据，全部在 Web 界面完成。</p>
+    </div></div>
+
+    <!-- Slide 8: Testing -->
+    <div class="slide"><div class="slide-content">
+      <span class="section-num">3.4.6</span>
+      <div class="section-label">调试 & 测试</div>
+      <h2 class="section-title">ChromeDevToolsMCP & Playwright</h2>
+      <div class="info-cards">
+        <div class="info-card"><h3>ChromeDevToolsMCP</h3><p>让 Claude Code 直接操控 Chrome 浏览器：打开页面、截图、点击、填表、查看控制台报错、检查网络请求。<br>开发中让 AI 自己发现 UI 问题。</p></div>
+        <div class="info-card"><h3>Playwright</h3><p>微软出品的 E2E 测试框架。模拟用户操作并验证结果。<br><code>npx playwright install</code> → 让 AI 写测试 → <code>npx playwright test</code>。测试失败自动截图录屏。</p></div>
+      </div>
+      <p style="margin-top:14px;font-size:13px;color:var(--text-secondary)">互补工作流：开发时用 ChromeDevToolsMCP（"AI 帮我看一下这个页面对不对"）→ 功能完成后用 Playwright（"AI 帮我写测试保证以后不会被人改坏"）。</p>
+    </div></div>
+
+    <!-- Slide 9: Full Stack Project -->
+    <div class="slide"><div class="slide-content">
+      <span class="section-num">3.5</span>
+      <div class="section-label">串联实战</div>
+      <h2 class="section-title">全栈实战：任务管理平台</h2>
+      <p class="section-desc">把前面学的全部串起来：Next.js + Tailwind + Shadcn/ui + PostgreSQL + Drizzle。</p>
+      <div class="tech-stack">
+        <span class="tech-tag">Next.js 14</span><span class="tech-tag">Tailwind CSS</span><span class="tech-tag">Shadcn/ui</span><span class="tech-tag">PostgreSQL 16</span><span class="tech-tag">Drizzle ORM</span><span class="tech-tag">Session + Cookie</span>
+      </div>
+      <table class="mini-table">
+        <tr><th>Round</th><th>内容</th></tr>
+        <tr><td>1</td><td>项目骨架：Next.js + Shadcn/ui 初始化 + Drizzle 配置</td></tr>
+        <tr><td>2</td><td>数据库 Schema + Docker Compose（Postgres + pgAdmin）</td></tr>
+        <tr><td>3</td><td>Auth 模块：注册 + 登录 + 登出（Session + Cookie）</td></tr>
+        <tr><td>4</td><td>项目管理 CRUD：创建、列表、编辑、删除</td></tr>
+        <tr><td>5</td><td>任务管理 CRUD：添加、标记完成、编辑、删除</td></tr>
+        <tr><td>6</td><td>UI 美化：Hero 区域、仪表盘、导航栏、响应式适配</td></tr>
+      </table>
+    </div></div>
+
+
+    <!-- Slide 10: OpenSpec Hands-on - User Stories -->
+    <div class="slide scrollable"><div class="slide-content">
+      <span class="section-num">3.5.1</span>
+      <div class="section-label">OpenSpec 实战</div>
+      <h2 class="section-title">第一步：编写用户故事</h2>
+      <p class="section-desc">在打开 Claude Code 之前，先用<strong>用户故事公式</strong>把需求写清楚。好的用户故事让 AI 准确理解"谁要什么、为什么"，差的用户故事是 AI 跑偏的首要原因。</p>
+      <div class="info-cards">
+        <div class="info-card"><h3>故事 1 · 用户注册</h3><p><strong>作为</strong>未注册的访问者，<strong>我想要</strong>用邮箱和密码注册账号，<strong>以便</strong>创建和管理我自己的项目和任务。</p></div>
+        <div class="info-card"><h3>故事 2 · 用户登录/登出</h3><p><strong>作为</strong>已注册用户，<strong>我想要</strong>用邮箱和密码登录和登出，<strong>以便</strong>安全地访问我的个人数据。</p></div>
+        <div class="info-card"><h3>故事 3 · 项目管理</h3><p><strong>作为</strong>登录用户，<strong>我想要</strong>创建、编辑、删除项目，<strong>以便</strong>按不同场景（工作 / 个人 / 学习）分组管理任务。</p></div>
+        <div class="info-card"><h3>故事 4 · 任务管理</h3><p><strong>作为</strong>登录用户，<strong>我想要</strong>在项目中添加任务、勾选完成、编辑内容、删除，<strong>以便</strong>跟踪每一项待办事项的进度。</p></div>
+      </div>
+      <div class="info-cards" style="margin-top:14px">
+        <div class="info-card"><h3>验收标准怎么写（故事 4 示例）</h3><p>1. 输入任务标题，点击"添加"，任务立即出现在列表中<br>2. 勾选任务前的复选框，任务显示删除线 + 变灰<br>3. 点击编辑按钮，修改标题后保存，列表即时更新<br>4. 点击删除按钮，弹出确认对话框，确认后任务消失<br>5. 空标题时点击添加，显示"标题不能为空"提示</p></div>
+        <div class="info-card"><h3>为什么先写用户故事？</h3><p>· <strong>角色明确</strong>：AI 自动区分"未登录能做什么"vs"登录后才能做什么"，不会写出权限混乱的代码<br>· <strong>行为具体</strong>：不会生成"万能管理页面"这种模糊产物<br>· <strong>验收有据</strong>：做完一条勾一条，不遗漏<br>· <strong>OpenSpec 直接引用</strong>：故事写进 proposal.md，AI 逐条对照实施</p></div>
+      </div>
+    </div></div>
+
+    <!-- Slide 11: OpenSpec Hands-on - Propose -->
+    <div class="slide scrollable"><div class="slide-content">
+      <span class="section-num">3.5.2</span>
+      <div class="section-label">OpenSpec 实战</div>
+      <h2 class="section-title">第二步：发起提案 /opsx:propose</h2>
+      <p class="section-desc">把上一步的用户故事贴给 <code>/opsx:propose</code>，AI 自动生成结构化的 proposal + tasks + delta specs。</p>
+      <div class="code-block" style="margin-bottom:14px">
+<span class="comment"># 在 Claude Code 中运行（前提：项目根目录已执行 openspec init）</span>
+<span class="cmd">/opsx:propose</span> 开发一个任务管理系统（Task Manager）。
+
+<span class="comment">技术栈</span>
+Next.js 14 + TypeScript + Tailwind CSS + Shadcn/ui + PostgreSQL 16 + Drizzle ORM
+鉴权：Session + Cookie + bcrypt
+
+<span class="comment">用户故事</span>
+- 作为未注册的访问者，我想要用邮箱和密码注册账号，以便创建和管理自己的项目
+- 作为已注册用户，我想要用邮箱和密码登录/登出，以便安全访问个人数据
+- 作为登录用户，我想要创建、编辑、删除项目，以便按场景分组管理任务
+- 作为登录用户，我想要在项目中添加、完成、编辑、删除任务，以便跟踪待办进度
+
+<span class="comment">验收标准（关键！）</span>
+- 注册：输入邮箱+密码 → 创建成功 → 自动登录 → 跳转仪表盘
+- 登录：输入正确邮箱+密码 → 进入仪表盘；错误 → 显示提示
+- 项目 CRUD：创建/编辑/删除项目，列表即时更新
+- 任务 CRUD：在项目内添加/完成/编辑/删除任务
+- 权限：未登录访问 /dashboard → 重定向到 /login
+- 仪表盘：显示项目总数、任务总数、任务完成率
+      </div>
+      <div class="info-cards">
+        <div class="info-card"><h3>AI 自动生成什么？</h3><p><strong>proposal.md</strong>：为什么要做这个系统、涉及哪些模块、影响范围<br><strong>tasks.md</strong>：分步骤的实施清单（通常 6-8 个 task，按依赖排序）<br><strong>delta specs/</strong>：每个模块的功能规范（API 格式、数据库字段、页面行为、错误处理）</p></div>
+        <div class="info-card"><h3>你的审阅要点（人工把关）</h3><p>1. tasks.md 的步骤顺序是否合理？（先 DB 后 API 再页面）<br>2. proposal.md 有没有遗漏的功能？<br>3. delta specs 里的 API 设计是否符合预期？<br>全部确认无误 → 进入实施阶段。</p></div>
+      </div>
+      <p style="margin-top:12px;font-size:13px;color:var(--text-secondary)">💡 <strong>提示：</strong>如果需求还不够清晰，先用 <code>/opsx:explore</code> 和 AI 讨论思路（不会创建文件），把需求聊清楚后再 <code>/opsx:propose</code>。先想清楚再动手，比边写边改高效得多。</p>
+    </div></div>
+
+    <!-- Slide 12: OpenSpec Hands-on - Apply Part 1 -->
+    <div class="slide scrollable"><div class="slide-content">
+      <span class="section-num">3.5.3</span>
+      <div class="section-label">OpenSpec 实战</div>
+      <h2 class="section-title">第三步：/opsx:apply 实施（上）</h2>
+      <p class="section-desc">审阅通过后，运行 <code>/opsx:apply</code>，AI 按 tasks.md 逐项执行。以下拆解前半段（Task 1-3）的完整过程。</p>
+      <table class="mini-table" style="margin-bottom:12px">
+        <tr><th style="width:10%">Task</th><th style="width:22%">做什么</th><th>AI 会生成的关键内容和代码</th></tr>
+        <tr><td><strong>Task 1</strong></td><td>项目骨架初始化</td><td><code>npx create-next-app@latest task-manager</code> → 选 App Router + TypeScript + Tailwind<br><code>npx shadcn-ui@latest init</code> → 安装 button / card / input / form / dialog / checkbox 组件<br><code>npm i drizzle-orm pg bcryptjs</code> → 创建 <code>src/db/index.ts</code> 数据库连接</td></tr>
+        <tr><td><strong>Task 2</strong></td><td>数据库 Schema + Docker</td><td>编写 <code>docker-compose.yml</code>（Postgres 16 + pgAdmin4 端口 5050）<br>定义 <code>src/db/schema.ts</code>：users / projects / tasks 三张表<br>定义外键关系：tasks.projectId → projects.id，projects.userId → users.id<br><code>npx drizzle-kit generate</code> → <code>npx drizzle-kit migrate</code></td></tr>
+        <tr><td><strong>Task 3</strong></td><td>Auth 鉴权模块</td><td>注册 API <code>/api/auth/register</code>：POST { email, password } → bcrypt 加密 → 创建 Session<br>登录 API <code>/api/auth/login</code>：验证密码 → 创建 Session → Set-Cookie<br>登出 API <code>/api/auth/logout</code>：清除 Cookie<br><code>middleware.ts</code>：拦截未登录访问 /dashboard → 重定向 /login</td></tr>
+      </table>
+      <div class="code-block">
+<span class="comment">// src/db/schema.ts — Drizzle 三表定义（Task 2 核心产出）</span>
+<span class="kw">export const</span> users = pgTable(<span class="string">"users"</span>, {
+  id: serial(<span class="string">"id"</span>).primaryKey(),
+  email: text(<span class="string">"email"</span>).unique().notNull(),
+  passwordHash: text(<span class="string">"password_hash"</span>).notNull(),
+  createdAt: timestamp(<span class="string">"created_at"</span>).defaultNow(),
+});
+<span class="kw">export const</span> projects = pgTable(<span class="string">"projects"</span>, {
+  id: serial(<span class="string">"id"</span>).primaryKey(),
+  name: text(<span class="string">"name"</span>).notNull(),
+  userId: integer(<span class="string">"user_id"</span>).references(() => users.id).notNull(),
+});
+<span class="kw">export const</span> tasks = pgTable(<span class="string">"tasks"</span>, {
+  id: serial(<span class="string">"id"</span>).primaryKey(),
+  title: text(<span class="string">"title"</span>).notNull(),
+  completed: boolean(<span class="string">"completed"</span>).default(<span class="cmd">false</span>),
+  projectId: integer(<span class="string">"project_id"</span>).references(() => projects.id).notNull(),
+});
+      </div>
+    </div></div>
+
+    <!-- Slide 13: OpenSpec Hands-on - Apply Part 2 -->
+    <div class="slide scrollable"><div class="slide-content">
+      <span class="section-num">3.5.4</span>
+      <div class="section-label">OpenSpec 实战</div>
+      <h2 class="section-title">第三步：/opsx:apply 实施（下）</h2>
+      <p class="section-desc">继续执行 Task 4-6：项目 CRUD、任务 CRUD、UI 美化。AI 按 tasks.md 顺序推进，每个 task 完成后你都可以打断验证。</p>
+      <table class="mini-table" style="margin-bottom:12px">
+        <tr><th style="width:10%">Task</th><th style="width:22%">做什么</th><th>AI 会生成的关键内容和代码</th></tr>
+        <tr><td><strong>Task 4</strong></td><td>项目 CRUD</td><td><code>/api/projects</code>：GET（当前用户的项目列表）+ POST（创建项目）<br><code>/api/projects/[id]</code>：PATCH（编辑名称）+ DELETE（级联删除任务）<br>页面 <code>/dashboard/page.tsx</code>：项目卡片列表 + "新建项目"对话框 + 编辑/删除操作</td></tr>
+        <tr><td><strong>Task 5</strong></td><td>任务 CRUD</td><td><code>/api/projects/[id]/tasks</code>：GET（该项目的任务列表）+ POST（添加任务）<br><code>/api/tasks/[id]</code>：PATCH（改标题/标记完成）+ DELETE<br>页面 <code>/projects/[id]/page.tsx</code>：任务列表 + 添加输入框 + 复选框 + 编辑/删除按钮</td></tr>
+        <tr><td><strong>Task 6</strong></td><td>UI 美化</td><td>全局导航栏（Shadcn NavigationMenu + 用户头像 + 登出）<br>仪表盘统计卡片（项目数 / 任务数 / 完成率百分比）<br>响应式网格（<code>md:grid-cols-2 lg:grid-cols-3</code>）<br>空状态提示、Loading spinner、Toast 通知（sonner）</td></tr>
+      </table>
+      <div class="code-block">
+<span class="comment">// src/app/api/tasks/[id]/route.ts — PATCH 标记完成/编辑标题</span>
+<span class="kw">export async function</span> <span class="cmd">PATCH</span>(req: Request, { params }: { params: { id: string } }) {
+  <span class="kw">const</span> session = <span class="kw">await</span> getSession();
+  <span class="kw">if</span> (!session) <span class="kw">return</span> NextResponse.json({ error: <span class="string">"Unauthorized"</span> }, { status: 401 });
+  <span class="kw">const</span> { title, completed } = <span class="kw">await</span> req.json();
+  <span class="kw">const</span> [updated] = <span class="kw">await</span> db.update(tasks)
+    .set({ title, completed }).where(eq(tasks.id, +params.id)).returning();
+  <span class="kw">if</span> (!updated) <span class="kw">return</span> NextResponse.json({ error: <span class="string">"Not found"</span> }, { status: 404 });
+  <span class="kw">return</span> NextResponse.json(updated);
+}
+      </div>
+    </div></div>
+
+    <!-- Slide 14: OpenSpec Hands-on - Verify & Archive -->
+    <div class="slide scrollable"><div class="slide-content">
+      <span class="section-num">3.5.5</span>
+      <div class="section-label">OpenSpec 实战</div>
+      <h2 class="section-title">第四步：验证 /opsx:verify + 归档 /opsx:archive</h2>
+      <p class="section-desc">代码写完了，用 OpenSpec 的验证命令检查实现是否与规范一致，然后归档——让这次变更成为项目的正式规范文档。</p>
+      <div class="info-cards">
+        <div class="info-card"><h3>/opsx:verify 验证</h3><p>AI 自动对比<strong>代码实现 vs proposal.md + delta specs</strong>：<br>· API 端点是否全部实现？路径和方法是否一致？<br>· 数据库字段是否与 spec 定义匹配？<br>· 每条用户故事的验收标准是否满足？<br>如果发现偏差，AI 列出缺失项，你可以回到 /opsx:apply 继续完善。</p></div>
+        <div class="info-card"><h3>/opsx:archive 归档</h3><p>验证通过后运行 <code>/opsx:archive</code>：<br>· delta specs 合并进 <code>openspec/specs/</code> 主规范<br>· 变更移到 <code>openspec/changes/archive/</code><br>· 从此你的项目有了"任务管理系统"的正式规范<br>以后加新功能（标签、优先级、截止日期），直接发新的 change proposal。</p></div>
+      </div>
+      <div style="margin-top:18px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:18px 22px">
+        <h3 style="font-size:15px;font-weight:600;margin-bottom:10px">完整实战流程回顾</h3>
+        <table class="mini-table">
+          <tr><th style="width:5%">#</th><th style="width:20%">步骤</th><th style="width:30%">做了什么</th><th>产出物</th></tr>
+          <tr><td>1</td><td>编写用户故事</td><td>用"作为…我想要…以便…"写 4 条故事 + 验收标准</td><td>—</td></tr>
+          <tr><td>2</td><td><code>/opsx:propose</code></td><td>贴入用户故事 → AI 生成结构化提案</td><td>proposal.md + tasks.md + delta specs</td></tr>
+          <tr><td>3</td><td>人工 review</td><td>检查 tasks 顺序、功能是否遗漏、API 设计是否合理</td><td>审阅通过 ✓</td></tr>
+          <tr><td>4</td><td><code>/opsx:apply</code></td><td>AI 按 6 个 task 逐项写完整代码</td><td>全栈项目（Next.js + DB + API + UI）</td></tr>
+          <tr><td>5</td><td><code>/opsx:verify</code></td><td>AI 对比代码 vs spec，检查一致性和遗漏</td><td>验证报告（通过 / 缺失项）</td></tr>
+          <tr><td>6</td><td><code>/opsx:archive</code></td><td>合并规范 → 主规范，变更 → 归档</td><td>正式规范文档入库</td></tr>
+        </table>
+      </div>
+      <p style="margin-top:14px;font-size:13px;color:var(--text-secondary)">💡 <strong>核心心法：</strong>OpenSpec 把 vibe coding 从"凭感觉写 prompt"升级为"按合同交付"。用户故事定方向 → AI 生成规范 → 人审阅把关 → AI 按清单实施 → 验证归档。每一步都有文档可查，代码和规范永远同步。</p>
+    </div></div>
+
+
+    <!-- Slide 15: Auth -->
+    <div class="slide"><div class="slide-content">
+      <span class="section-num">3.6</span>
+      <div class="section-label">用户系统</div>
+      <h2 class="section-title">鉴权入门：Session + Cookie</h2>
+      <p class="section-desc">用户登录后服务器记住身份，浏览器自动携带凭证——最经典也最简单的鉴权方式。</p>
+      <div class="info-cards">
+        <div class="info-card"><h3>流程</h3><p>用户登录 → 密码正确 → 服务器创建 Session → 返回 <code>Set-Cookie: session_id=xxx</code> → 浏览器自动保存 → 之后每次请求自动携带</p></div>
+        <div class="info-card"><h3>三件套</h3><p>1. 注册 API（邮箱+密码，bcrypt 加密，创建 Session）<br>2. 登录 API（验证密码，创建 Session）<br>3. 登出 API（清除 Cookie）</p></div>
+      </div>
+      <div class="code-block" style="margin-top:14px">
+<span class="comment">// middleware.ts — 保护未登录用户无法访问 /dashboard</span>
+<span class="kw">export function</span> <span class="cmd">middleware</span>(<span class="hl">request</span>: NextRequest) {
+  <span class="kw">const</span> session = <span class="hl">request</span>.cookies.get(<span class="string">"session"</span>);
+  <span class="kw">if</span> (!session && <span class="hl">request</span>.nextUrl.pathname.startsWith(<span class="string">"/dashboard"</span>)) {
+    <span class="kw">return</span> NextResponse.redirect(<span class="kw">new</span> URL(<span class="string">"/login"</span>, <span class="hl">request</span>.url));
+  }
+}
+      </div>
+    </div></div>
+
+    <!-- Slide 16: Deploy -->
+    <div class="slide"><div class="slide-content">
+      <span class="section-num">3.7</span>
+      <div class="section-label">上线</div>
+      <h2 class="section-title">部署与运维基础</h2>
+      <div class="info-cards">
+        <div class="info-card"><h3>Vercel 部署</h3><p>推送代码到 GitHub → vercel.com 注册 → New Project → 导入仓库 → Deploy。自动检测 Next.js，零配置，自动 HTTPS + CDN。每次 push 自动重新部署。</p></div>
+        <div class="info-card"><h3>Postgres 云服务</h3><p><strong>Supabase</strong>：免费 500MB，自带 API + Auth。<br><strong>Neon</strong>：Serverless Postgres，按需休眠。<br><strong>Railway</strong>：简洁易用，Docker 友好。<br>推荐初学者用 Supabase。</p></div>
+      </div>
+      <p style="margin-top:14px;font-size:13px;color:var(--text-secondary)"><strong>环境变量：</strong>本地用 <code>.env.local</code>（加入 .gitignore），生产环境在 Vercel 控制台设置。敏感信息永不进代码仓库。<br><strong>域名绑定：</strong>Vercel → Settings → Domains → 添加域名 → 配 DNS → 自动 HTTPS。</p>
+    </div></div>
+
+    <!-- Slide 17: AI Tips -->
+    <div class="slide"><div class="slide-content">
+      <span class="section-num">3.8</span>
+      <div class="section-label">效率翻倍</div>
+      <h2 class="section-title">AI 协作进阶技巧</h2>
+      <div class="principle-card"><div class="num">01</div><div><h3>CLAUDE.md</h3><p>放在项目根目录，Claude Code 每次启动自动读取。写明技术栈、代码规范、常用命令、注意事项。不需要每次对话重复背景。</p></div></div>
+      <div class="principle-card"><div class="num">02</div><div><h3>多轮迭代技巧</h3><p>定期让 AI 总结进度（"请总结完成了什么、还有什么没做"）。使用 <code>/compact</code> 压缩对话历史。新对话开头重申上下文。</p></div></div>
+      <div class="principle-card"><div class="num">03</div><div><h3>需求拆解策略</h3><p>单一功能 → 一句话 Prompt。功能模块 → 一小段 Prompt + 验收条件。完整子系统 → OpenSpec。全新项目 → 多个 OpenSpec 逐个来。</p></div></div>
+      <div class="principle-card"><div class="num">04</div><div><h3>AI Review AI</h3><p>把 Claude Code 写的代码丢给 Codex review（或反过来），不同模型视角会发现不同问题。测试也让 AI 写——你描述要测什么即可。</p></div></div>
+    </div></div>
+
+  </div>
+</div>
+
+<div class="indicators" id="indicators"></div>
+<div class="kbd-hint">← → 键盘切换 · 点击圆点跳转 · 右侧目录导航</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const slidesContainer = document.getElementById('slides');
+const indicatorsContainer = document.getElementById('indicators');
+const navLinks = document.querySelectorAll('.side-nav a[data-index]');
+let current = 0, isTransitioning = false;
+
+slides.forEach((_, i) => {
+  const btn = document.createElement('button');
+  btn.className = 'indicator' + (i === 0 ? ' active' : '');
+  btn.onclick = () => goTo(i);
+  indicatorsContainer.appendChild(btn);
+});
+
+function goTo(index) {
+  if (isTransitioning || index === current || index < 0 || index >= slides.length) return;
+  isTransitioning = true;
+  current = index;
+  slidesContainer.style.transform = `translateX(-${current * (window.innerWidth - 200)}px)`;
+  document.querySelectorAll('.indicator').forEach((d, i) => d.classList.toggle('active', i === current));
+  navLinks.forEach(a => a.classList.toggle('active', parseInt(a.dataset.index) === current));
+  setTimeout(() => isTransitioning = false, 600);
+}
+
+navLinks.forEach(a => a.addEventListener('click', () => goTo(parseInt(a.dataset.index))));
+
+window.addEventListener('resize', () => {
+  slidesContainer.style.transition = 'none';
+  slidesContainer.style.transform = `translateX(-${current * (window.innerWidth - 200)}px)`;
+  setTimeout(() => slidesContainer.style.transition = 'transform 0.6s cubic-bezier(0.25,0.1,0.25,1)', 50);
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') goTo(current + 1);
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') goTo(current - 1);
+});
+
+let touchStartX = 0;
+document.addEventListener('touchstart', e => touchStartX = e.changedTouches[0].screenX);
+document.addEventListener('touchend', e => {
+  const diff = touchStartX - e.changedTouches[0].screenX;
+  if (Math.abs(diff) > 50) goTo(current + (diff > 0 ? 1 : -1));
+});
+</script>
+</body>
+</html>

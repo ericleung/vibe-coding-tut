@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>环境安装篇 · Vibe Coding 教程</title>
+<style>
+  :root {
+    --bg: #FAF7F2; --bg-card: #FFFFFF; --text: #1A1A1A;
+    --text-secondary: #6B6B6B; --accent: #D97757; --accent-hover: #C56647;
+    --border: #E8E3DD; --shadow: 0 2px 16px rgba(0,0,0,0.06);
+    --shadow-lg: 0 8px 40px rgba(0,0,0,0.08); --radius: 16px;
+    --nav-width: 200px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); overflow: hidden; height: 100vh; }
+  /* Right Side Nav */
+  .side-nav {
+    position: fixed; right: 0; top: 0; bottom: 0; width: var(--nav-width);
+    background: rgba(255,255,255,0.85); backdrop-filter: blur(12px);
+    border-left: 1px solid var(--border); padding: 40px 20px; z-index: 100;
+    display: flex; flex-direction: column; gap: 4px; overflow-y: auto;
+  }
+  .side-nav-title { font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 12px; }
+  .side-nav a { text-decoration: none; font-size: 13px; color: var(--text-secondary); padding: 8px 12px; border-radius: 8px; transition: all 0.2s; display: block; font-weight: 500; cursor: pointer; }
+  .side-nav a:hover, .side-nav a.active { background: rgba(217,119,87,0.08); color: var(--accent); }
+  .back-link { display: block; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border); font-size: 13px; color: var(--text-secondary); text-decoration: none; }
+  .back-link:hover { color: var(--accent); }
+  /* Carousel */
+  .carousel { height: 100vh; margin-right: var(--nav-width); position: relative; }
+  .slides { display: flex; height: 100%; transition: transform 0.6s cubic-bezier(0.25,0.1,0.25,1); }
+  .slide { min-width: calc(100vw - var(--nav-width)); height: 100vh; display: flex; align-items: center; justify-content: center; padding: 60px 80px; }
+  .slide-content { max-width: 720px; width: 100%; }
+  /* Typography */
+  .section-label { font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 10px; }
+  .section-title { font-size: clamp(26px, 3.8vw, 38px); font-weight: 700; letter-spacing: -0.8px; margin-bottom: 14px; }
+  .section-desc { font-size: 15px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 28px; }
+  .section-num { font-size: 80px; font-weight: 800; color: rgba(217,119,87,0.06); position: absolute; top: 30px; left: 40px; line-height: 1; pointer-events: none; }
+  /* Cards */
+  .info-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .info-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 24px; box-shadow: var(--shadow); }
+  .info-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .info-card p { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+  /* Code */
+  .code-block { background: #1A1A2E; color: #E8E3DD; border-radius: 12px; padding: 20px 24px; font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace; font-size: 14px; line-height: 1.7; overflow-x: auto; margin: 16px 0; }
+  .code-block .comment { color: #8B8B8B; }
+  .code-block .cmd { color: #7CB77C; }
+  .code-block .string { color: #E8966A; }
+  /* Inline code */
+  code { background: rgba(217,119,87,0.08); color: var(--accent); padding: 2px 7px; border-radius: 5px; font-size: 13px; font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace; }
+  /* List */
+  .bullet-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .bullet-list li { padding-left: 20px; position: relative; font-size: 15px; line-height: 1.5; }
+  .bullet-list li::before { content: '·'; position: absolute; left: 4px; color: var(--accent); font-weight: 700; font-size: 20px; line-height: 1.2; }
+  /* Table */
+  .mini-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .mini-table th { text-align: left; padding: 10px 14px; border-bottom: 2px solid var(--border); font-weight: 600; font-size: 13px; color: var(--text-secondary); }
+  .mini-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+  .mini-table td:first-child code { background: rgba(217,119,87,0.08); color: var(--accent); padding: 2px 8px; border-radius: 4px; font-size: 13px; }
+  /* Check list */
+  .checklist { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .checklist .item { display: flex; align-items: center; gap: 8px; font-size: 13px; background: var(--bg-card); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border); }
+  .checklist .item .check { color: #5B8C5A; font-weight: 700; }
+  /* Compare */
+  .compare-row { display: flex; gap: 14px; }
+  .compare-col { flex:1; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; }
+  .compare-col.good { border-left: 3px solid #5B8C5A; }
+  .compare-col.bad { border-left: 3px solid #D97757; }
+  .compare-col h4 { font-size: 13px; margin-bottom: 8px; }
+  /* Indicators */
+  .indicators { position: fixed; bottom: 32px; left: 50%; transform: translateX(calc(-50% - var(--nav-width)/2)); display: flex; gap: 8px; z-index: 100; }
+  .indicator { width: 24px; height: 3px; border-radius: 2px; background: var(--border); border: none; cursor: pointer; transition: all 0.3s; }
+  .indicator.active { background: var(--accent); width: 36px; }
+  .kbd-hint { position: fixed; bottom: 52px; left: 50%; transform: translateX(calc(-50% - var(--nav-width)/2)); font-size: 11px; color: #ccc; z-index: 99; }
+  .faq-q { font-weight: 600; margin-top: 14px; font-size: 14px; }
+  .faq-a { font-size: 13px; color: var(--text-secondary); margin-top: 2px; line-height: 1.5; }
+  @media (max-width: 768px) {
+    :root { --nav-width: 0px; }
+    .side-nav { display: none; }
+    .carousel { margin-right: 0; }
+    .slide { min-width: 100vw; padding: 60px 24px; }
+    .info-cards, .checklist { grid-template-columns: 1fr; }
+    .compare-row { flex-direction: column; }
+    .section-num { display: none; }
+    .indicators, .kbd-hint { transform: translateX(-50%); }
+
+  }
+</style>
+</head>
+<body>
+<!-- Right Side Nav -->
+<nav class="side-nav" id="sideNav">
+  <div class="side-nav-title">环境安装篇</div>
+  <a class="active" data-index="0">终端入门</a>
+  <a data-index="1">Git 安装与配置</a>
+  <a data-index="2">Node.js 安装</a>
+  <a data-index="3">VS Code 安装与配置</a>
+  <a data-index="4">Docker Desktop</a>
+  <a data-index="5">Podman Desktop</a>
+  <a data-index="6">Claude Code</a>
+  <a data-index="7">Codex 安装与配置</a>
+  <a data-index="8">CC-Switch 安装与配置</a>
+  <a data-index="9">Claude Code vs Codex</a>
+  <a data-index="10">2026 大模型格局</a>
+  <a data-index="11">第一梯队 · 旗舰模型</a>
+  <a data-index="12">第二梯队 · DeepSeek & Kimi</a>
+  <a data-index="13">第二梯队 · MiniMax & GLM</a>
+  <a data-index="14">第三梯队 · 轻量模型</a>
+  <a data-index="15">国产 AI vs 海外实测</a>
+  <a data-index="16">按场景选模型</a>
+  <a data-index="17">环境检查清单</a>
+  <a href="index.html" class="back-link">← 返回首页</a>
+</nav>
+
+<div class="carousel" id="carousel">
+  <div class="slides" id="slides">
+
+    <!-- Slide 1: Terminal -->
+    <div class="slide"><div class="slide-content">
+      <span class="section-num">1.1</span>
+      <div class="section-label">基础</div>
+      <h2 class="section-title">终端入门</h2>
+      <p class="section-desc">终端是你和电脑"打字聊天"的窗口。在 Vibe Coding 中，它是你和 AI 之间的桥梁。</p>
+      <div class="info-cards">
+        <div class="info-card"><h3>安装 Windows Terminal</h3><p>Microsoft Store 搜索 "Windows Terminal"，免费安装。支持多标签、主题、GPU 加速。</p></div>
+        <div class="info-card"><h3>包管理器的概念</h3><p>Git、Node、Docker、Claude Code 都是"工具箱"里的工具，每个解决一类问题，而 npm 是"装工具的工具"。</p></div>
+      </div>
+      <table class="mini-table" style="margin-top:20px">
+        <tr><th>命令</th><th>作用</th><th>示例</th></tr>
+        <tr><td><code>pwd</code></td><td>显示当前所在目录</td><td><code>/c/Users/你的用户名</code></td></tr>
+        <tr><td><code>ls</code></td><td>列出当前目录内容</td><td></td></tr>
+        <tr><td><code>cd 目录名</code></td><td>进入某个目录</td><td><code>cd projects</code></td></tr>
+        <tr><td><code>mkdir 目录名</code></td><td>创建新目录</td><td><code>mkdir my-app</code></td></tr>
+        <tr><td><code>rm 文件名</code></td><td>删除文件</td><td></td></tr>
+        <tr><td><code>cat 文件名</code></td><td>查看文件内容</td><td><code>cat package.json</code></td></tr>
+      </table>
+    </div></div>
+
+    <!-- Slide 2: Git -->
+    <div class="slide"><div class="slide-content">
+      <span class="section-num">1.2</span>
+      <div class="section-label">版本控制</div>
+      <h2 class="section-title">Git 安装与配置</h2>
+      <p class="section-desc">Git 是写代码时的"存档点"——每完成一个功能存一个档，改坏了随时读档。AI 生成的代码不一定每次都完美，有 Git 就可以放心让 AI 改。</p>
+      <div class="info-cards">
+        <div class="info-card"><h3>1. 安装 Git for Windows</h3><p>git-scm.com 下载 64-bit Setup，一路 Next 即可。</p></div>
+        <div class="info-card"><h3>2. 配置用户信息</h3><p><code>git config --global user.name "你的名字"</code><br><code>git config --global user.email "你的邮箱"</code></p></div>
+        <div class="info-card"><h3>3. 生成 SSH Key</h3><p><code>ssh-keygen -t ed25519 -C "邮箱"</code>，公钥添加到 GitHub/Gitee 的 SSH Keys 设置中。</p></div>
+        <div class="info-card"><h3>4. 验证连通</h3><p><code>ssh -T git@github.com</code> 看到 "successfully authenticated" 就成功了。</p></div>
+      </div>
+      <div class="info-cards" style="margin-top:14px">
+        <div class="info-card"><h3>GitHub</h3><p>全球最大的代码托管平台。注册账号 → 创建仓库 → 推送代码。核心页面：Repository、Issues、Pull Requests、Actions。</p></div>
+        <div class="info-card"><h3>Gitee（码云）</h3><p>国内代码托管平台，功能与 GitHub 类似但访问更快。操作逻辑一致，注册后即可使用。</p></div>
+      </div>
+    </div></div>
+
+    <!-- Slide 3: Node.js -->
+    <div class="slide"><div class="slide-content">
+      <span class="section-num">1.3</span>
+      <div class="section-label">运行时</div>
+      <h2 class="section-title">Node.js 安装</h2>
+      <p class="section-desc">Node.js 让你在电脑上运行 JavaScript。几乎所有前端项目、Next.js、Claude Code 本身都依赖它。</p>
+      <div class="info-cards">
+        <div class="info-card"><h3>推荐：nvm-windows</h3><p>版本管理工具，随时切换 Node 版本。github.com/coreybutler/nvm-windows 下载安装。<br><code>nvm install lts</code> → <code>nvm use lts</code></p></div>
+        <div class="info-card"><h3>Windows 脚本限制处理</h3><p>PowerShell 默认禁止运行脚本，npm 报错 <code>无法加载文件...npm.ps1，因为在此系统上禁止运行脚本</code>。<br>解决：管理员 PowerShell 运行 <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code>，输入 Y 确认。</p></div>
+        <div class="info-card"><h3>npm 国内源配置</h3><p><code>npm config set registry https://registry.npmmirror.com</code><br>避免从国外源下载缓慢。</p></div>
+        <div class="info-card"><h3>全局安装目录</h3><p><code>npm config set prefix /d/npm-global</code><br>自定义路径避免 C 盘爆满，别忘了加 PATH。</p></div>
+      </div>
+    </div></div>
+
+    <!-- Slide 4: VS Code -->
+    <div class="slide"><div class="slide-content">
+      <span class="section-num">1.4</span>
+      <div class="section-label">编辑器</div>
+      <h2 class="section-title">VS Code 安装与配置</h2>
+      <p class="section-desc">最流行的代码编辑器，免费、轻量、扩展生态强大。你日常浏览和编辑 AI 生成的代码都在这里。</p>
+      <table class="mini-table" style="margin-bottom:20px">
+        <tr><th>扩展</th><th>用途</th></tr>
+        <tr><td>ESLint</td><td>代码质量检查，发现潜在 bug</td></tr>
+        <tr><td>Prettier</td><td>保存时自动格式化代码</td></tr>
+        <tr><td>Tailwind CSS IntelliSense</td><td>Tailwind class 自动补全</td></tr>
+        <tr><td>Thunder Client</td><td>轻量 API 调试，Postman 替代</td></tr>
+        <tr><td>Peacock</td><td>不同项目窗口不同主题色，多项目不混淆</td></tr>
+      </table>
+      <div class="info-cards">
+        <div class="info-card"><h3>快捷键</h3><p><code>Ctrl+P</code> 搜索文件 · <code>Ctrl+Shift+P</code> 命令面板 · <code>Ctrl+`</code> 集成终端 · <code>Ctrl+Shift+G</code> Git 面板</p></div>
+        <div class="info-card"><h3>推荐设置</h3><p>Auto Save → <code>afterDelay</code> · Format On Save → 勾选 · Default Formatter → Prettier</p></div>
+      </div>
+      <p style="margin-top:16px;font-size:14px;color:var(--text-secondary)">💡 VS Code 内置 Git 面板（左侧树枝图标）：可视化暂存、提交、查看差异、切换分支——不需要敲命令。</p>
+    </div></div>
+
+    <!-- Slide 5: Docker -->
+    <div class="slide"><div class="slide-content">
+      <span class="section-num">1.5</span>
+      <div class="section-label">容器</div>
+      <h2 class="section-title">Docker Desktop 安装</h2>
+      <p class="section-desc">把软件运行环境打包成一个"盒子"，拿到任何电脑都能跑。最大价值：Postgres、Redis 等数据库一键启动，不用手动配置。</p>
+      <div class="info-cards">
+        <div class="info-card"><h3>概念速览</h3><p><strong>镜像（Image）</strong>→ 环境模板 · <strong>容器（Container）</strong>→ 运行实例 · <strong>Compose</strong>→ 编排多个容器</p></div>
+        <div class="info-card"><h3>安装步骤</h3><p>1. PowerShell 管理员运行 <code>wsl --install</code> 并重启<br>2. docker.com 下载 Docker Desktop 安装<br>3. <code>docker run hello-world</code> 验证</p></div>
+      </div>
+      <p style="margin-top:16px;font-size:14px;color:var(--text-secondary)">传统装 Postgres：下载安装包 → 配置端口密码 → 配 PATH → 启动服务。Docker 做法：<code>docker run -d postgres:16</code> 一条命令搞定。</p>
+    </div></div>
+
+    <!-- Slide 6: Podman -->
+    <div class="slide"><div class="slide-content">
+      <span class="section-num">1.5.5</span>
+      <div class="section-label">容器备选</div>
+      <h2 class="section-title">Podman Desktop 安装</h2>
+      <p class="section-desc">Docker 的开源替代品，Red Hat 开发。命令语法完全兼容 Docker（把 <code>docker</code> 换成 <code>podman</code> 即可），更轻量安全。</p>
+      <div class="compare-row">
+        <div class="compare-col good"><h4>✅ Podman 优势</h4><p>无需后台守护进程、默认无 root 运行更安全、完全开源无许可风险、更省内存。</p></div>
+        <div class="compare-col bad"><h4>⚠ 注意</h4><p>Docker 的生态和教程资料远多于 Podman。初学者优先用 Docker Desktop，遇到问题（如 WSL2 搞不定）再切 Podman。</p></div>
+      </div>
+      <div class="code-block" style="margin-top:16px">
+<span class="comment"># 安装后初始化</span>
+<span class="cmd">podman</span> machine init
+<span class="cmd">podman</span> machine start
+<span class="cmd">podman</span> run hello-world
+<span class="comment"># Compose 兼容</span>
+pip install podman-compose
+<span class="cmd">podman-compose</span> up -d
+      </div>
+    </div></div>
+
+    <!-- Slide 7: Claude Code -->
+    <div class="slide"><div class="slide-content">
+      <span class="section-num">1.6</span>
+      <div class="section-label">AI 助手</div>
+      <h2 class="section-title">Claude Code 安装与配置</h2>
+      <p class="section-desc">Vibe Coding 的核心工具——在终端里描述需求，AI 帮你创建文件、写代码、运行项目。</p>
+      <div class="info-cards">
+        <div class="info-card"><h3>安装</h3><p><code>npm install -g @anthropic-ai/claude-code</code><br>验证：<code>claude --version</code></p></div>
+        <div class="info-card"><h3>获取 API Key</h3><p>console.anthropic.com 注册 → Get API Keys → 创建 Key（只显示一次！）→ 充值 $20-$50</p></div>
+      </div>
+      <div class="code-block" style="margin-top:16px">
+<span class="comment"># 配置 API Key（方式一：环境变量）</span>
+<span class="cmd">export</span> ANTHROPIC_API_KEY=<span class="string">"sk-ant-xxxxx"</span>
+<span class="comment"># 启动 Claude Code</span>
+<span class="cmd">claude</span>
+<span class="comment"># 第一次 prompt 试试：</span>
+<span class="string">"在当前目录创建一个 hello.html，标题 Hello Vibe Coding，背景深蓝，白色大字"</span>
+      </div>
+    </div></div>
+
+    <!-- Slide 8: Codex -->
+    <div class="slide"><div class="slide-content">
+      <span class="section-num">1.6.5</span>
+      <div class="section-label">AI 助手备选</div>
+      <h2 class="section-title">Codex 安装与配置</h2>
+      <p class="section-desc">Codex 是 OpenAI 出品的终端 AI 编程助手，和 Claude Code 定位类似——在终端里用自然语言驱动 AI 写代码。两者互补使用效果更佳。</p>
+      <div class="info-cards">
+        <div class="info-card"><h3>Codex 是什么？</h3><p>背后使用 OpenAI 的 GPT 模型。代码生成速度更快、风格更简洁直接。适合快速脚本、简单功能、以及需要不同模型视角的场景。</p></div>
+        <div class="info-card"><h3>安装</h3><p><code>npm install -g @openai/codex</code><br>或从 github.com/openai/codex 下载桌面 App 版（有图形界面）。<br>验证：<code>codex --version</code></p></div>
+      </div>
+      <div class="code-block" style="margin-top:16px">
+<span class="comment"># 配置 API Key</span>
+<span class="cmd">export</span> OPENAI_API_KEY=<span class="string">"sk-xxxxx"</span>
+<span class="comment"># 启动 Codex</span>
+<span class="cmd">codex</span>
+<span class="comment"># 同样用一个 Hello World 需求测试</span>
+<span class="string">"在当前目录创建一个 hello.html，标题 Hello Vibe Coding"</span>
+      </div>
+    </div></div>
+
+    <!-- Slide 9: CC-Switch -->
+    <div class="slide"><div class="slide-content">
+      <span class="section-num">1.6.6</span>
+      <div class="section-label">配置管理</div>
+      <h2 class="section-title">CC-Switch 安装与配置</h2>
+      <p class="section-desc">当你有了多个 Anthropic 账号、或需要不同项目使用不同的 API Key / Region 时，CC-Switch 帮你一键切换，不用每次手动改配置。</p>
+      <div class="info-cards">
+        <div class="info-card"><h3>安装</h3><p>命令行：<code>npm install -g cc-switch</code><br>桌面版：github.com/farion1231/cc-switch/releases 下载安装包。<br>验证：<code>cc-switch --version</code></p></div>
+        <div class="info-card"><h3>解决了什么问题？</h3><p>公司项目用公司 API Key、个人项目用个人 Key、不同 Region 之间来回切——每次手动改环境变量太麻烦。CC-Switch 用 profile 概念管理多套配置。</p></div>
+      </div>
+      <div class="code-block" style="margin-top:16px">
+<span class="comment"># 配置文件：~/.cc-switch/profiles.json</span>
+{ <span class="string">"profiles"</span>: {
+    <span class="string">"work"</span>: { <span class="string">"api_key"</span>: <span class="string">"sk-ant-work-xxxxx"</span>, <span class="string">"region"</span>: <span class="string">"us"</span> },
+    <span class="string">"personal"</span>: { <span class="string">"api_key"</span>: <span class="string">"sk-ant-personal-xxxxx"</span>, <span class="string">"region"</span>: <span class="string">"us"</span> }
+}}
+<span class="comment"># 使用</span>
+<span class="cmd">cc-switch</span> list        <span class="comment"># 查看所有 profile</span>
+<span class="cmd">cc-switch</span> use work    <span class="comment"># 切换到 work profile</span>
+<span class="cmd">cc-switch</span> current    <span class="comment"># 查看当前使用的 profile</span>
+      </div>
+      <p style="margin-top:12px;font-size:13px;color:var(--text-secondary)">💡 初学阶段如果你只有一个 Anthropic 账号，暂时不需要 CC-Switch。等到有多个账号或团队协作时再装即可。</p>
+    </div></div>
+
+    <!-- Slide 10: Claude Code vs Codex -->
+    <div class="slide"><div class="slide-content">
+      <span class="section-num">对比</span>
+      <div class="section-label">工具选型</div>
+      <h2 class="section-title">Claude Code vs Codex 全面对比</h2>
+      <p class="section-desc">两个工具各有所长，了解差异才能在不同场景下做出最优选择。初学阶段以 Claude Code 为主，需要时再用 Codex 互补。</p>
+      <table class="mini-table" style="margin-bottom:20px">
+        <tr><th style="width:25%">对比维度</th><th style="width:37%">Claude Code</th><th style="width:38%">Codex</th></tr>
+        <tr><td><strong>背后模型</strong></td><td>Claude（Anthropic）</td><td>GPT（OpenAI）</td></tr>
+        <tr><td><strong>代码风格</strong></td><td>稳健、解释详细、考虑周全</td><td>生成快、代码简洁、直奔主题</td></tr>
+        <tr><td><strong>上下文窗口</strong></td><td>200K tokens（更强）</td><td>128K tokens</td></tr>
+        <tr><td><strong>长对话稳定</strong></td><td>优秀，不容易跑偏</td><td>良好，长对话偶有遗漏</td></tr>
+        <tr><td><strong>多文件操作</strong></td><td>擅长，跨文件协作能力强</td><td>可胜任，但不如 Claude Code 细致</td></tr>
+        <tr><td><strong>代码解释</strong></td><td>非常详细，适合学习</td><td>简洁，适合快速查阅</td></tr>
+        <tr><td><strong>适合场景</strong></td><td>复杂项目、全栈应用、大量文件</td><td>快速脚本、简单功能、独立模块</td></tr>
+        <tr><td><strong>定价</strong></td><td>按 token 计费，个人 $20-50/月</td><td>按 token 计费，类似价位</td></tr>
+      </table>
+      <div class="info-cards">
+        <div class="info-card"><h3>推荐策略</h3><p>主力用 Claude Code 做复杂开发；遇到瓶颈或需要第二意见时切换到 Codex；两者可互相 Review 代码，发现不同视角的问题。</p></div>
+        <div class="info-card"><h3>初学建议</h3><p>只装 Claude Code 即可——先把一个工具用熟。当你能熟练完成 Todo App 和全栈项目后，再考虑加 Codex 拓宽武器库。</p></div>
+      </div>
+    </div></div>
+
+    <!-- Slide 11: 2026 AI Landscape Overview -->
+    <div class="slide"><div class="slide-content">
+      <span class="section-num">2026</span>
+      <div class="section-label">格局</div>
+      <h2 class="section-title">2026 大模型格局：没有绝对王者</h2>
+      <p class="section-desc">选大模型在 2026 年反而更难了——不是因为没得选，而是选择太多。Claude 编程最强，Gemini 上下文最长，GPT 最均衡，DeepSeek 性价比炸裂，Kimi 开源生态最活跃。</p>
+      <div class="info-cards">
+        <div class="info-card"><h3>三梯队格局</h3><p><strong>第一梯队 · 旗舰模型</strong>：Claude Opus 4.6 / GPT-5.4 / Gemini 3.1 Pro<br><strong>第二梯队 · 性价比之王</strong>：DeepSeek V4 / Kimi K2.5 / MiniMax M2.7 / GLM-5.1<br><strong>第三梯队 · 轻量模型</strong>：GPT-5.4 Mini/Nano / Gemini Flash / Claude Haiku/Sonnet</p></div>
+        <div class="info-card"><h3>选型原则</h3><p>排行榜告诉你谁跑分高，但不告诉你谁适合你的场景。从最便宜的模型起步跑通业务逻辑，碰到瓶颈了再换更强的——从 Nano 起步比从 Opus 降级舒服得多。</p></div>
+      </div>
+      <p style="margin-top:16px;font-size:13px;color:var(--text-secondary)">数据来源：OfoxAI 实测上百个场景后的结论，不扯基准跑分虚数，只聊实际体感。</p>
+    </div></div>
+
+    <!-- Slide 12: Tier 1 Flagship -->
+    <div class="slide"><div class="slide-content">
+      <span class="section-num">T1</span>
+      <div class="section-label">第一梯队</div>
+      <h2 class="section-title">旗舰模型 · 适合核心业务</h2>
+      <table class="mini-table" style="margin-bottom:18px">
+        <tr><th style="width:18%">模型</th><th style="width:14%">编程<br>(SWE-Bench)</th><th style="width:14%">推理<br>(GPQA)</th><th style="width:12%">上下文</th><th style="width:14%">输入价格</th><th style="width:14%">输出价格</th><th style="width:14%">多模态</th></tr>
+        <tr><td><strong>Claude Opus 4.6</strong></td><td>⭐ 62%</td><td>89%</td><td>1M</td><td>$15</td><td>$75</td><td>文本+图片</td></tr>
+        <tr><td><strong>GPT-5.4</strong></td><td>57.7%</td><td>87%</td><td>1M</td><td>$2.50</td><td>$15</td><td>文本+图片+音频</td></tr>
+        <tr><td><strong>Gemini 3.1 Pro</strong></td><td>55%</td><td>⭐ 94.3%</td><td>⭐ 2M</td><td>⭐ $2</td><td>⭐ $12</td><td>文本+图片+音频+视频</td></tr>
+      </table>
+      <div class="info-cards">
+        <div class="info-card"><h3>Claude Opus 4.6</h3><p>编程断层级领先，写复杂业务逻辑、读大型代码库、架构重构无可替代。贵但值——别拿它干简单活。</p></div>
+        <div class="info-card"><h3>GPT-5.4</h3><p>最均衡通用，指令跟随好，格式化输出稳定。拿不准用什么的时候选它一般不会错。</p></div>
+        <div class="info-card"><h3>Gemini 3.1 Pro</h3><p>唯一原生四模态，2M 上下文行业最大，16 项主流基准 13 项第一。视频分析、整仓库代码审查无可替代，价格最具竞争力。</p></div>
+        <div class="info-card"><h3>怎么选</h3><p>纯编程 → Opus · 通用场景 → GPT-5.4 · 多模态/长文档 → Gemini。预算充足可两两搭配互补。</p></div>
+      </div>
+    </div></div>
+
+    <!-- Slide 13: Tier 2 DeepSeek & Kimi -->
+    <div class="slide"><div class="slide-content">
+      <span class="section-num">T2</span>
+      <div class="section-label">第二梯队</div>
+      <h2 class="section-title">性价比之王 · DeepSeek V4 & Kimi K2.5</h2>
+      <p class="section-desc">能力非常接近旗舰，但价格只有十分之一甚至更低。对于大部分场景，这个梯队才是真正的最优解。</p>
+      <div class="info-cards">
+        <div class="info-card"><h3>DeepSeek V4</h3><p>万亿参数，全跑在华为昇腾芯片上。中文理解多个基准超过 GPT-5.4。<br>输入 <strong>$0.28</strong>/百万 token，缓存命中后只要 <strong>$0.028</strong>——旗舰价格的十分之一拿 90% 能力。<br>中文场景或预算紧张的项目首选。</p></div>
+        <div class="info-card"><h3>Kimi K2.5（月之暗面）</h3><p>万亿参数 MoE，每次推理只激活 320 亿参数。<br>SWE-Bench 编程测试 <strong>65.6%</strong>，比 GPT-5.4（57.7%）还高，国产模型里头一回。<br>原生多模态 + 开源权重，可自己部署。API 比 DeepSeek 贵一些但编程能力确实突出。</p></div>
+      </div>
+    </div></div>
+
+    <!-- Slide 14: Tier 2 MiniMax & GLM -->
+    <div class="slide"><div class="slide-content">
+      <span class="section-num">T2</span>
+      <div class="section-label">第二梯队 · 续</div>
+      <h2 class="section-title">性价比之王 · MiniMax & GLM</h2>
+      <div class="info-cards">
+        <div class="info-card"><h3>MiniMax M2.5 / M2.7</h3><p>就一个字：<strong>快</strong>。M2.7 出字速度甩同级别一截，做实时对话产品体验差距肉眼可见。M2.5 偏能力型，SWE-Bench 拿到 80.2%。M2.7 输入 $0.30、输出 $1.20。高并发低延迟首选。</p></div>
+        <div class="info-card"><h3>GLM-5 / GLM-5.1（智谱）</h3><p>开源 SWE-Bench Verified <strong>77.8%</strong>，ChatBot Arena Elo 1451。GLM-5.1 编程得分达 Claude Opus 4.6 的 94.6%。订阅才 $3/月。品牌知名度不如 DeepSeek 和 Kimi，但能力不该被忽略。</p></div>
+      </div>
+      <table class="mini-table" style="margin-top:18px">
+        <tr><th>模型</th><th>编程</th><th>中文</th><th>输入价</th><th>输出价</th><th>特色</th></tr>
+        <tr><td><strong>DeepSeek V4</strong></td><td>★★★★</td><td>⭐ 最强</td><td>⭐ $0.28</td><td>$1.12</td><td>中文之王，缓存极便宜</td></tr>
+        <tr><td><strong>Kimi K2.5</strong></td><td>⭐ 65.6%</td><td>★★★★</td><td>$1.00</td><td>$4.00</td><td>编程超强，开源可部署</td></tr>
+        <tr><td><strong>MiniMax M2.7</strong></td><td>★★★</td><td>★★★</td><td>$0.30</td><td>⭐ $1.20</td><td>速度最快</td></tr>
+        <tr><td><strong>GLM-5.1</strong></td><td>★★★★</td><td>★★★★</td><td>$0.50</td><td>$2.00</td><td>全能均衡</td></tr>
+      </table>
+    </div></div>
+
+    <!-- Slide 15: Tier 3 Lightweight -->
+    <div class="slide"><div class="slide-content">
+      <span class="section-num">T3</span>
+      <div class="section-label">第三梯队</div>
+      <h2 class="section-title">轻量模型 · 日常任务的最优选</h2>
+      <p class="section-desc">80% 的 AI 应用场景不需要旗舰级能力，小模型就能搞定，且成本低两个数量级。</p>
+      <div class="info-cards">
+        <div class="info-card"><h3>GPT-5.4 Mini & Nano</h3><p>Mini 输入 $0.75、输出 $4.50，能力约 GPT-5.4 的 70%。Nano 输入 $0.20、输出 $1.25，适合高频低复杂度批量任务。</p></div>
+        <div class="info-card"><h3>Gemini 3.1 Flash 系列</h3><p>继承 Gemini 的 1M 上下文，Flash Lite 输入 $0.25/百万 token，目前最便宜的长上下文模型。</p></div>
+        <div class="info-card"><h3>Claude Haiku 4.5 & Sonnet 4.6</h3><p>Haiku 快且便宜。Sonnet 定位中端，编程能力接近 Opus 但价格只有五分之一（输入 $3、输出 $15）。日常编程最实用。</p></div>
+        <div class="info-card"><h3>场景速查</h3><p>文本分类 → Nano · 客服回复 → MiniMax M2.7 · 长文档摘要 → Flash Lite · 日常编程 → Claude Sonnet 4.6 · 批量处理 → DeepSeek V4（缓存省大钱）</p></div>
+      </div>
+    </div></div>
+
+    <!-- Slide 16: CN vs Global -->
+    <div class="slide"><div class="slide-content">
+      <span class="section-num">实</span>
+      <div class="section-label">实测对比</div>
+      <h2 class="section-title">国产 AI vs 海外模型 · 实话实说</h2>
+      <div class="compare-row">
+        <div class="compare-col good"><h4>✅ 国产已领先</h4><ul class="bullet-list" style="font-size:13px"><li>编程：Kimi K2.5 SWE-Bench 65.6% > GPT-5.4 57.7%</li><li>开源：GLM-5 SWE-Bench Verified 77.8%</li><li>中文：DeepSeek V4 多个 NLU 基准超越 GPT-5.4</li><li>价格：DeepSeek 只有旗舰的十分之一</li></ul></div>
+        <div class="compare-col bad"><h4>⚠ 仍有差距</h4><ul class="bullet-list" style="font-size:13px"><li>多模态：Gemini 3.1 Pro 视频理解无可替代</li><li>复杂英文创意写作</li><li>极端 edge case 处理</li><li>指令跟随一致性（同一 prompt 跑 10 次，国产方差更大）</li></ul></div>
+      </div>
+      <p style="margin-top:16px;font-size:14px;color:var(--text-secondary)">💡 <strong>结论：别再迷信"海外的一定比国产强"。</strong>具体场景跑一下就知道谁更合适。国产在编程和中文上已是追赶者→并跑者。</p>
+    </div></div>
+
+    <!-- Slide 17: Scenario-based selection -->
+    <div class="slide"><div class="slide-content">
+      <span class="section-num">选</span>
+      <div class="section-label">实战</div>
+      <h2 class="section-title">按场景选模型 · 实战建议</h2>
+      <table class="mini-table" style="margin-bottom:18px">
+        <tr><th>场景</th><th>第一选择</th><th>原因</th></tr>
+        <tr><td><strong>AI 编程工具</strong></td><td>Claude Sonnet 4.6</td><td>编程强且价格合理。预算充足上 Opus 4.6，要省钱搭 Kimi K2.5</td></tr>
+        <tr><td><strong>客服/对话机器人</strong></td><td>MiniMax M2.7</td><td>响应最快。中文加 DeepSeek V4 兜底。别在客服用旗舰——贵且慢</td></tr>
+        <tr><td><strong>内容生成</strong></td><td>GPT-5.4</td><td>输出质量和格式控制最好。中文内容换 DeepSeek V4 更地道</td></tr>
+        <tr><td><strong>数据分析/RAG</strong></td><td>Gemini 3.1 Pro</td><td>2M 上下文一次性读入整库。搭配 text-embedding-3-large</td></tr>
+        <tr><td><strong>多模型路由</strong></td><td>分级策略</td><td>简单任务 → Nano/Flash Lite · 中等 → Sonnet/DeepSeek V4 · 复杂 → Opus/GPT-5.4</td></tr>
+      </table>
+      <div class="info-cards">
+        <div class="info-card"><h3>省钱技巧</h3><p>大批量场景用 Batch API + 缓存，成本能砍 60% 以上。通过 OfoxAI 聚合平台一个 Key 调用所有模型，按需切换。</p></div>
+        <div class="info-card"><h3>黄金法则</h3><p>拿不准时，选 2-3 个候选模型跑同一批真实业务 prompt，十分钟看输出质量 > 研究半天跑分报告。</p></div>
+      </div>
+    </div></div>
+
+    <!-- Slide 18: Checklist + FAQ -->
+    <div class="slide"><div class="slide-content">
+      <span class="section-num">1.7</span>
+      <div class="section-label">检查</div>
+      <h2 class="section-title">环境检查清单 & FAQ</h2>
+      <div class="checklist">
+        <div class="item"><span class="check">☐</span> 终端可用</div>
+        <div class="item"><span class="check">☐</span> <code>git --version</code> 正常</div>
+        <div class="item"><span class="check">☐</span> Git 用户已配置</div>
+        <div class="item"><span class="check">☐</span> GitHub SSH 连通</div>
+        <div class="item"><span class="check">☐</span> <code>node -v</code> + <code>npm -v</code></div>
+        <div class="item"><span class="check">☐</span> npm 源已配置</div>
+        <div class="item"><span class="check">☐</span> VS Code 已安装</div>
+        <div class="item"><span class="check">☐</span> <code>docker run hello-world</code></div>
+        <div class="item"><span class="check">☐</span> <code>claude --version</code></div>
+        <div class="item"><span class="check">☐</span> Claude Code API Key</div>
+      </div>
+      <p class="faq-q">Q: <code>Permission denied (publickey)</code>？</p>
+      <p class="faq-a">A: SSH Key 没添加到 GitHub。检查 <code>cat ~/.ssh/id_ed25519.pub</code> 内容是否粘贴到 GitHub → Settings → SSH Keys。</p>
+      <p class="faq-q">Q: Docker Desktop 启动后一直转圈？</p>
+      <p class="faq-a">A: WSL2 未正确安装。PowerShell 管理员运行 <code>wsl --update</code>，重启 Docker Desktop。</p>
+      <p class="faq-q">Q: <code>claude</code> 命令找不到？</p>
+      <p class="faq-a">A: npm 全局安装目录不在 PATH。运行 <code>npm config get prefix</code> 查看路径，添加到系统环境变量。</p>
+    </div></div>
+
+  </div>
+</div>
+
+<div class="indicators" id="indicators"></div>
+<div class="kbd-hint">← → 键盘切换 · 点击圆点跳转 · 右侧目录导航</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const slidesContainer = document.getElementById('slides');
+const indicatorsContainer = document.getElementById('indicators');
+const navLinks = document.querySelectorAll('.side-nav a[data-index]');
+let current = 0, isTransitioning = false;
+
+slides.forEach((_, i) => {
+  const btn = document.createElement('button');
+  btn.className = 'indicator' + (i === 0 ? ' active' : '');
+  btn.onclick = () => goTo(i);
+  indicatorsContainer.appendChild(btn);
+});
+
+function goTo(index) {
+  if (isTransitioning || index === current || index < 0 || index >= slides.length) return;
+  isTransitioning = true;
+  current = index;
+  slidesContainer.style.transform = `translateX(-${current * (window.innerWidth - 200)}px)`;
+  document.querySelectorAll('.indicator').forEach((d, i) => d.classList.toggle('active', i === current));
+  navLinks.forEach(a => a.classList.toggle('active', parseInt(a.dataset.index) === current));
+  setTimeout(() => isTransitioning = false, 600);
+}
+
+navLinks.forEach(a => a.addEventListener('click', () => goTo(parseInt(a.dataset.index))));
+
+// Update carousel on window resize
+window.addEventListener('resize', () => {
+  slidesContainer.style.transition = 'none';
+  slidesContainer.style.transform = `translateX(-${current * (window.innerWidth - 200)}px)`;
+  setTimeout(() => slidesContainer.style.transition = 'transform 0.6s cubic-bezier(0.25,0.1,0.25,1)', 50);
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') goTo(current + 1);
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') goTo(current - 1);
+});
+
+let touchStartX = 0;
+document.addEventListener('touchstart', e => touchStartX = e.changedTouches[0].screenX);
+document.addEventListener('touchend', e => {
+  const diff = touchStartX - e.changedTouches[0].screenX;
+  if (Math.abs(diff) > 50) goTo(current + (diff > 0 ? 1 : -1));
+});
+</script>
+</body>
+</html>

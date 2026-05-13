@@ -1,66 +1,94 @@
 {
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:ofox.ai)",
+      "mcp__chrome-devtools__list_pages",
+      "Bash(C:\\\\Program Files\\\\Google\\\\Chrome\\\\Application\\\\chrome.exe *)",
+      "Bash(taskkill /F /IM chrome.exe)",
+      "Bash(\"C:\\\\Program Files\\\\Google\\\\Chrome\\\\Application\\\\chrome.exe\" --remote-debugging-port=9222)",
+      "Read(//c/Users/away5/AppData/Local/Google/Chrome/User Data/**)",
+      "Bash(tasklist /FI \"IMAGENAME eq chrome.exe\")",
+      "Bash(/c/Program Files/Google/Chrome/Application/chrome.exe *)",
+      "Bash(curl -s http://localhost:9222/json/version)",
+      "Bash(powershell *)",
+      "Bash(netstat -ano)",
+      "Bash(findstr 9222)",
+      "mcp__chrome-devtools__navigate_page",
+      "mcp__chrome-devtools__take_snapshot",
+      "WebSearch",
+      "Bash(node *)",
+      "mcp__chrome-devtools__evaluate_script",
+      "mcp__chrome-devtools__take_screenshot",
+      "mcp__chrome-devtools__list_console_messages",
+      "mcp__chrome-devtools__resize_page"
+    ]
+  },
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": [
+    "chrome-devtools"
+  ],
   "hooks": {
     "Notification": [
       {
+        "matcher": "permission_prompt",
         "hooks": [
           {
-            "command": "\"%CODER_STUDIO_APP_BIN%\" --coder-studio-claude-hook",
-            "type": "command"
+            "type": "command",
+            "command": "\"%CODER_STUDIO_APP_BIN%\" --coder-studio-claude-hook"
           }
-        ],
-        "matcher": "permission_prompt"
+        ]
       }
     ],
     "PostToolUse": [
       {
+        "matcher": ".*",
         "hooks": [
           {
-            "command": "\"%CODER_STUDIO_APP_BIN%\" --coder-studio-claude-hook",
-            "type": "command"
+            "type": "command",
+            "command": "\"%CODER_STUDIO_APP_BIN%\" --coder-studio-claude-hook"
           }
-        ],
-        "matcher": ".*"
+        ]
       }
     ],
     "PreToolUse": [
       {
+        "matcher": ".*",
         "hooks": [
           {
-            "command": "\"%CODER_STUDIO_APP_BIN%\" --coder-studio-claude-hook",
-            "type": "command"
+            "type": "command",
+            "command": "\"%CODER_STUDIO_APP_BIN%\" --coder-studio-claude-hook"
           }
-        ],
-        "matcher": ".*"
+        ]
       }
     ],
     "SessionEnd": [
       {
+        "matcher": ".*",
         "hooks": [
           {
-            "command": "\"%CODER_STUDIO_APP_BIN%\" --coder-studio-claude-hook",
-            "type": "command"
+            "type": "command",
+            "command": "\"%CODER_STUDIO_APP_BIN%\" --coder-studio-claude-hook"
           }
-        ],
-        "matcher": ".*"
+        ]
       }
     ],
     "SessionStart": [
       {
+        "matcher": ".*",
         "hooks": [
           {
-            "command": "\"%CODER_STUDIO_APP_BIN%\" --coder-studio-claude-hook",
-            "type": "command"
+            "type": "command",
+            "command": "\"%CODER_STUDIO_APP_BIN%\" --coder-studio-claude-hook"
           }
-        ],
-        "matcher": ".*"
+        ]
       }
     ],
     "Stop": [
       {
         "hooks": [
           {
-            "command": "\"%CODER_STUDIO_APP_BIN%\" --coder-studio-claude-hook",
-            "type": "command"
+            "type": "command",
+            "command": "\"%CODER_STUDIO_APP_BIN%\" --coder-studio-claude-hook"
           }
         ]
       }
@@ -69,8 +97,8 @@
       {
         "hooks": [
           {
-            "command": "\"%CODER_STUDIO_APP_BIN%\" --coder-studio-claude-hook",
-            "type": "command"
+            "type": "command",
+            "command": "\"%CODER_STUDIO_APP_BIN%\" --coder-studio-claude-hook"
           }
         ]
       }

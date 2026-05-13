@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vibe Coding 从小白到上手</title>
+<style>
+  :root {
+    --bg: #FAF7F2;
+    --bg-card: #FFFFFF;
+    --text: #1A1A1A;
+    --text-secondary: #6B6B6B;
+    --accent: #D97757;
+    --accent-hover: #C56647;
+    --border: #E8E3DD;
+    --shadow: 0 2px 16px rgba(0,0,0,0.06);
+    --shadow-lg: 0 8px 40px rgba(0,0,0,0.08);
+    --nav-bg: rgba(250,247,242,0.92);
+    --radius: 16px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); overflow: hidden; height: 100vh; }
+  /* Top Nav */
+  .top-nav {
+    position: fixed; top:0; left:0; right:0; z-index:100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 40px; background: var(--nav-bg);
+    backdrop-filter: blur(12px); border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { font-size: 20px; font-weight: 700; color: var(--text); letter-spacing: -0.5px; }
+  .nav-logo span { background: linear-gradient(135deg, #D97757, #E8966A); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .nav-links { display: flex; gap: 32px; list-style: none; }
+  .nav-links a { text-decoration: none; color: var(--text-secondary); font-size: 15px; font-weight: 500; transition: color 0.2s; padding: 6px 0; }
+  .nav-links a:hover, .nav-links a.active { color: var(--accent); }
+  /* Carousel */
+  .carousel { height: 100vh; position: relative; }
+  .slides { display: flex; height: 100%; transition: transform 0.6s cubic-bezier(0.25,0.1,0.25,1); }
+  .slide { min-width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; padding: 100px 60px 60px; }
+  .slide-content { max-width: 800px; width: 100%; }
+  /* Slide 1 - Hero */
+  .hero-badge { display: inline-block; background: rgba(217,119,87,0.1); color: var(--accent); padding: 6px 16px; border-radius: 20px; font-size: 14px; font-weight: 500; margin-bottom: 28px; }
+  .hero-title { font-size: clamp(42px, 6vw, 64px); font-weight: 800; line-height: 1.12; letter-spacing: -1.5px; margin-bottom: 20px; }
+  .hero-subtitle { font-size: 18px; color: var(--text-secondary); line-height: 1.6; max-width: 520px; margin-bottom: 36px; }
+  .hero-btns { display: flex; gap: 14px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 28px; border-radius: 10px; font-size: 15px; font-weight: 600; text-decoration: none; transition: all 0.2s; cursor: pointer; border: none; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(217,119,87,0.3); }
+  .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--text); }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+  /* Slide 2 - What is */
+  .section-label { font-size: 13px; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12px; }
+  .section-title { font-size: clamp(28px, 4vw, 40px); font-weight: 700; letter-spacing: -0.8px; margin-bottom: 16px; }
+  .section-desc { font-size: 16px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 32px; max-width: 600px; }
+  .feature-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+  .feature-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); }
+  .feature-card .icon { font-size: 28px; margin-bottom: 12px; }
+  .feature-card h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+  .feature-card p { font-size: 14px; color: var(--text-secondary); line-height: 1.5; }
+  /* Slide 3 - Chapters overview */
+  .chapter-cards { display: flex; flex-direction: column; gap: 14px; }
+  .chapter-card { display: flex; align-items: center; gap: 20px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px 28px; box-shadow: var(--shadow); text-decoration: none; color: var(--text); transition: all 0.2s; }
+  .chapter-card:hover { border-color: var(--accent); box-shadow: var(--shadow-lg); transform: translateX(4px); }
+  .chapter-num { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; color: #fff; flex-shrink: 0; }
+  .chapter-num.c1 { background: linear-gradient(135deg, #D97757, #E8966A); }
+  .chapter-num.c2 { background: linear-gradient(135deg, #5B8C5A, #7CB77C); }
+  .chapter-num.c3 { background: linear-gradient(135deg, #4A7DB5, #6E9FD4); }
+  .chapter-num.c4 { background: linear-gradient(135deg, #8B6BAE, #A78FC7); }
+  .chapter-info h3 { font-size: 17px; font-weight: 600; margin-bottom: 4px; }
+  .chapter-info p { font-size: 14px; color: var(--text-secondary); }
+  .chapter-arrow { margin-left: auto; color: var(--text-secondary); font-size: 18px; }
+  /* Slide 4 - Mindset */
+  .mindset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .mindset-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+  .mindset-card .num { font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 8px; }
+  .mindset-card h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+  .mindset-card p { font-size: 14px; color: var(--text-secondary); line-height: 1.5; }
+  /* Indicators */
+  .indicators { position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; z-index: 100; }
+  .indicator { width: 28px; height: 4px; border-radius: 2px; background: var(--border); border: none; cursor: pointer; transition: all 0.3s; }
+  .indicator.active { background: var(--accent); width: 40px; }
+  /* Keyboard hint */
+  .kbd-hint { position: fixed; bottom: 52px; left: 50%; transform: translateX(-50%); font-size: 12px; color: #bbb; z-index: 99; }
+  @media (max-width: 640px) {
+    .top-nav { padding: 12px 20px; }
+    .nav-links { gap: 16px; }
+    .nav-links a { font-size: 13px; }
+    .slide { padding: 80px 24px 60px; }
+    .mindset-grid { grid-template-columns: 1fr; }
+    .chapter-card { flex-wrap: wrap; }
+    .chapter-arrow { display: none; }
+    .hero-btns { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<nav class="top-nav">
+  <div class="nav-logo"><span>Vibe Coding</span> 教程</div>
+  <ul class="nav-links">
+    <li><a href="#home" class="active">首页</a></li>
+    <li><a href="01-environment.html">环境安装</a></li>
+    <li><a href="02-getting-started.html">上手实战</a></li>
+    <li><a href="03-advanced.html">深入进阶</a></li>
+    <li><a href="appendix.html">附录</a></li>
+  </ul>
+</nav>
+
+<div class="carousel" id="carousel">
+  <div class="slides" id="slides">
+    <!-- Slide 1: Hero -->
+    <div class="slide">
+      <div class="slide-content">
+        <div class="hero-badge">面向零基础小白</div>
+        <h1 class="hero-title">用自然语言<br>写出你的第一个应用</h1>
+        <p class="hero-subtitle">从环境搭建到全栈部署，手把手教你用 AI 编程助手（Claude Code）将想法变成产品。不需要你懂任何编程语言。</p>
+        <div class="hero-btns">
+          <a href="01-environment.html" class="btn btn-primary">开始学习 →</a>
+          <a href="#overview" class="btn btn-outline" onclick="goTo(2)">查看大纲</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 2: What is Vibe Coding -->
+    <div class="slide">
+      <div class="slide-content">
+        <div class="section-label">概念</div>
+        <h2 class="section-title">什么是 Vibe Coding？</h2>
+        <p class="section-desc">用自然语言描述你想要什么，AI 帮你生成代码。你从"写代码的人"变成"指挥 AI 写代码的人"。</p>
+        <div class="feature-cards">
+          <div class="feature-card">
+            <div class="icon">🗣️</div>
+            <h3>你描述需求</h3>
+            <p>"做一个能添加、删除、标记完成的任务列表"</p>
+          </div>
+          <div class="feature-card">
+            <div class="icon">🤖</div>
+            <h3>AI 生成代码</h3>
+            <p>Claude Code 自动创建文件、写代码、运行项目</p>
+          </div>
+          <div class="feature-card">
+            <div class="icon">🔄</div>
+            <h3>迭代完善</h3>
+            <p>看到效果，继续提需求，AI 继续改，直到满意</p>
+          </div>
+          <div class="feature-card">
+            <div class="icon">🚀</div>
+            <h3>上线分享</h3>
+            <p>一键部署到公网，把链接发给朋友试用</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 3: Tutorial Overview -->
+    <div class="slide" id="overview">
+      <div class="slide-content">
+        <div class="section-label">大纲</div>
+        <h2 class="section-title">四步走，从小白到上手</h2>
+        <p class="section-desc">每个篇章约 30-60 分钟，建议按顺序学习，边看边动手。</p>
+        <div class="chapter-cards">
+          <a href="01-environment.html" class="chapter-card">
+            <div class="chapter-num c1">1</div>
+            <div class="chapter-info"><h3>环境安装篇</h3><p>终端、Git、Node.js、VS Code、Docker、Claude Code 一条龙安装配置</p></div>
+            <span class="chapter-arrow">→</span>
+          </a>
+          <a href="02-getting-started.html" class="chapter-card">
+            <div class="chapter-num c2">2</div>
+            <div class="chapter-info"><h3>上手实战篇</h3><p>提示词技巧 + 用 Claude Code 从零开发一个完整的 Todo App 并部署上线</p></div>
+            <span class="chapter-arrow">→</span>
+          </a>
+          <a href="03-advanced.html" class="chapter-card">
+            <div class="chapter-num c3">3</div>
+            <div class="chapter-info"><h3>深入进阶篇</h3><p>OpenSpec、Next.js、Tailwind CSS、PostgreSQL、Shadcn/ui 全栈技术栈</p></div>
+            <span class="chapter-arrow">→</span>
+          </a>
+          <a href="appendix.html" class="chapter-card">
+            <div class="chapter-num c4">4</div>
+            <div class="chapter-info"><h3>附录</h3><p>命令速查、常见报错 FAQ、学习资源、术语表</p></div>
+            <span class="chapter-arrow">→</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 4: Learning Mindset -->
+    <div class="slide">
+      <div class="slide-content">
+        <div class="section-label">心态</div>
+        <h2 class="section-title">开始前的 4 个心态准备</h2>
+        <p class="section-desc">这些心态比任何技术知识都重要，决定了你能不能坚持学下去。</p>
+        <div class="mindset-grid">
+          <div class="mindset-card">
+            <div class="num">01</div>
+            <h3>AI 写的代码你要读</h3>
+            <p>不是黑盒——看不懂就问 AI "请逐行解释"，这就是学习过程。</p>
+          </div>
+          <div class="mindset-card">
+            <div class="num">02</div>
+            <h3>报错是正常流程</h3>
+            <p>把完整报错贴回给 AI，加一句"我刚刚做了什么"，让它帮你修。</p>
+          </div>
+          <div class="mindset-card">
+            <div class="num">03</div>
+            <h3>先跑通，再理解</h3>
+            <p>不要一开始就追求看懂每一行。先让东西跑起来，获得正向反馈。</p>
+          </div>
+          <div class="mindset-card">
+            <div class="num">04</div>
+            <h3>迭代优于完美</h3>
+            <p>第一版能跑就行。第二版修 bug。第三版打磨 UI。积小胜为大胜。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="indicators" id="indicators"></div>
+<div class="kbd-hint">← → 键盘切换 · 点击圆点跳转</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const slidesContainer = document.getElementById('slides');
+const indicatorsContainer = document.getElementById('indicators');
+let current = 0;
+let isTransitioning = false;
+
+// Create indicators
+slides.forEach((_, i) => {
+  const btn = document.createElement('button');
+  btn.className = 'indicator' + (i === 0 ? ' active' : '');
+  btn.onclick = () => goTo(i);
+  indicatorsContainer.appendChild(btn);
+});
+
+function goTo(index) {
+  if (isTransitioning || index === current || index < 0 || index >= slides.length) return;
+  isTransitioning = true;
+  current = index;
+  slidesContainer.style.transform = `translateX(-${current * 100}vw)`;
+  document.querySelectorAll('.indicator').forEach((d, i) => d.classList.toggle('active', i === current));
+  setTimeout(() => isTransitioning = false, 600);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goTo(current + 1);
+  if (e.key === 'ArrowLeft') goTo(current - 1);
+});
+
+// Touch swipe
+let touchStartX = 0;
+document.addEventListener('touchstart', e => touchStartX = e.changedTouches[0].screenX);
+document.addEventListener('touchend', e => {
+  const diff = touchStartX - e.changedTouches[0].screenX;
+  if (Math.abs(diff) > 50) goTo(current + (diff > 0 ? 1 : -1));
+});
+</script>
+</body>
+</html>
