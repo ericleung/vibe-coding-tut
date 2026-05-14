@@ -88,10 +88,17 @@
   <a data-index="1">核心原则 & 上下文</a>
   <a data-index="2">迭代 & 报错处理</a>
   <a data-index="3">Todo App 需求 & 初始化</a>
-  <a data-index="4">功能开发 Round 1-3</a>
-  <a data-index="5">功能开发 Round 4-5</a>
-  <a data-index="6">Bug 修复 & Code Review</a>
-  <a data-index="7">版本控制 & 部署上线</a>
+  <a data-index="4">Git 初始化与首次提交</a>
+  <a data-index="5">功能开发 Round 1-3</a>
+  <a data-index="6">Git 日常操作</a>
+  <a data-index="7">功能开发 Round 4-5</a>
+  <a data-index="8">Git 分支管理</a>
+  <a data-index="9">Bug 修复 & Code Review</a>
+  <a data-index="10">版本退回</a>
+  <a data-index="11">Tag 版本</a>
+  <a data-index="12">远程仓库与推送</a>
+  <a data-index="13">解决合并冲突</a>
+  <a data-index="14">多远程仓库 & 部署</a>
   <a href="index.html" class="back-link">← 返回首页</a>
 </nav>
 
@@ -155,6 +162,30 @@
       </div>
     </div></div>
 
+    <!-- Slide 4b: Git Init -->
+    <div class="slide" style="overflow-y:auto;align-items:flex-start;"><div class="slide-content" style="padding-top:60px;padding-bottom:60px;">
+      <span class="section-num">2.2</span>
+      <div class="section-label">版本控制</div>
+      <h2 class="section-title">Git 初始化与首次提交</h2>
+      <p class="section-desc">AI 帮我们创建好了 index.html / style.css / app.js。在让 AI 继续改代码之前，先用 Git 存一个"初始存档"——这样不管后续怎么改，都能回到这个干净的起点。</p>
+      <div class="code-block">
+<span class="comment"># 1. 进入项目目录，初始化 Git 仓库</span>
+<span class="cmd">cd</span> todo-app
+<span class="cmd">git init</span>
+<span class="comment"># 2. 创建 .gitignore（告诉 Git 哪些文件不用管）</span>
+<span class="cmd">echo</span> node_modules/ &gt; .gitignore
+<span class="cmd">echo</span> .vscode/ &gt;&gt; .gitignore
+<span class="comment"># 3. 暂存所有文件</span>
+<span class="cmd">git add .</span>
+<span class="comment"># 4. 首次提交</span>
+<span class="cmd">git commit -m</span> <span class="string">"初始化 Todo App 项目"</span>
+      </div>
+      <div class="info-cards" style="margin-top:14px">
+        <div class="info-card"><h3>.gitignore 是什么？</h3><p>告诉 Git 忽略某些文件/目录。node_modules/（依赖包）不需要版本控制，太大了。.vscode/ 是编辑器个人配置，也不该提交。</p></div>
+        <div class="info-card"><h3>VS Code 可视化操作</h3><p>左侧树枝图标 → 点 Stage All（+号） → 输入提交信息 → 点 Commit。之后每个 Round 完成都重复这个流程。</p></div>
+      </div>
+    </div></div>
+
     <!-- Slide 5: Rounds 1-3 -->
     <div class="slide"><div class="slide-content">
       <span class="section-num">2.2</span>
@@ -170,7 +201,30 @@
       </div>
     </div></div>
 
-    <!-- Slide 6: Rounds 4-5 -->
+    <!-- Slide 6: Git Daily -->
+    <div class="slide" style="overflow-y:auto;align-items:flex-start;"><div class="slide-content" style="padding-top:60px;padding-bottom:60px;">
+      <span class="section-num">2.2</span>
+      <div class="section-label">版本控制</div>
+      <h2 class="section-title">Git 日常：查看状态与历史</h2>
+      <p class="section-desc">每完成一个 Round 就 commit 一次。commit 之前，先用 status 和 diff 看看 AI 到底改了什么——这就像老师批改作业。</p>
+      <div class="code-block">
+<span class="comment"># 查看工作区状态（红色=未暂存，绿色=已暂存）</span>
+<span class="cmd">git status</span>
+<span class="comment"># 查看具体改动（+ 新增行，- 删除行）</span>
+<span class="cmd">git diff</span>
+<span class="comment"># 分段提交：每个 Round 单独 commit</span>
+<span class="cmd">git add</span> app.js && <span class="cmd">git commit -m</span> <span class="string">"Round 1: 添加任务功能"</span>
+<span class="cmd">git commit -am</span> <span class="string">"Round 2: 删除与标记完成状态"</span>
+<span class="comment"># 查看提交时间线</span>
+<span class="cmd">git log --oneline</span>
+      </div>
+      <div class="info-cards" style="margin-top:14px">
+        <div class="info-card"><h3>VS Code 可视化</h3><p>左侧树枝图标（<code>Ctrl+Shift+G</code>）：Stage 暂存 → 写提交信息 → Commit。VS Code 会自动用颜色标出新增和删除行。</p></div>
+        <div class="info-card"><h3>提交信息规范</h3><p>好的提交信息：<code>"Round 1：添加任务功能"</code><br>不好的提交信息：<code>"修改"</code>、<code>"fix"</code><br>一周后你回头看，前者让你知道当时做了什么。</p></div>
+      </div>
+    </div></div>
+
+    <!-- Slide 7: Rounds 4-5 -->
     <div class="slide"><div class="slide-content">
       <span class="section-num">2.2</span>
       <div class="section-label">逐轮迭代</div>
@@ -188,7 +242,31 @@
       </div>
     </div></div>
 
-    <!-- Slide 7: Bug Fix & Review -->
+    <!-- Slide 8: Git Branch -->
+    <div class="slide" style="overflow-y:auto;align-items:flex-start;"><div class="slide-content" style="padding-top:60px;padding-bottom:60px;">
+      <span class="section-num">2.2</span>
+      <div class="section-label">版本控制</div>
+      <h2 class="section-title">Git 分支管理</h2>
+      <p class="section-desc">分支是一条独立的开发线。在分支上大胆实验，搞好了合入主线，搞坏了删掉重来——主线毫发无伤。</p>
+      <div class="code-block">
+<span class="comment"># 查看所有分支（* 标记当前所在分支）</span>
+<span class="cmd">git branch</span>
+<span class="comment"># 创建并切换到新分支（Round 4-5 是比较大的改动，开个分支）</span>
+<span class="cmd">git switch -c</span> feature-storage-ui
+<span class="comment"># 在分支上完成 Round 4 + Round 5，commit……</span>
+<span class="comment"># 切回主分支，合并</span>
+<span class="cmd">git switch</span> main
+<span class="cmd">git merge</span> feature-storage-ui
+<span class="comment"># 合并完成，删除旧分支</span>
+<span class="cmd">git branch -d</span> feature-storage-ui
+      </div>
+      <div class="compare-row" style="margin-top:14px">
+        <div class="compare-col good"><h4>✅ 用分支保护主线</h4><p>让 AI 在分支上自由实验，主线始终保持可运行状态。合并前可以用 <code>git diff main...feature-branch</code> 检查 AI 改了什么。</p></div>
+        <div class="compare-col bad"><h4>⚠ 直接在 main 上改</h4><p>AI 改的东西万一有问题，回退麻烦。所有改动混在一起，很难分离"好的改动"和"坏的改动"。</p></div>
+      </div>
+    </div></div>
+
+    <!-- Slide 9: Bug Fix & Review -->
     <div class="slide"><div class="slide-content">
       <span class="section-num">2.2</span>
       <div class="section-label">收尾</div>
@@ -200,18 +278,119 @@
       <p style="margin-top:16px;font-size:14px;color:var(--text-secondary)">💡 Vibe Coding 的学习闭环：<strong>AI 写 → 你看 → 你问 → 你理解</strong>。下次需要修改类似逻辑时，你就知道从哪里入手了。</p>
     </div></div>
 
-    <!-- Slide 8: Git & Deploy -->
+    <!-- Slide 10: Version Rollback -->
     <div class="slide"><div class="slide-content">
-      <span class="section-num">2.3-4</span>
-      <div class="section-label">上线</div>
-      <h2 class="section-title">版本控制 & 部署上线</h2>
+      <span class="section-num">2.3</span>
+      <div class="section-label">版本控制</div>
+      <h2 class="section-title">版本退回：reset / revert</h2>
+      <p class="section-desc">AI 改坏了代码？版本退回让你一键回到上一次存档。三种退回方式各有适用场景。</p>
+      <div class="code-block">
+<span class="comment"># 1. 撤销单个文件的修改（未 commit，恢复到上次 commit 状态）</span>
+<span class="cmd">git checkout --</span> app.js
+<span class="comment"># 2. 撤销最近一次 commit，改动保留在暂存区（提交信息写错了？）</span>
+<span class="cmd">git reset --soft</span> HEAD~1
+<span class="comment"># 3. 彻底回退最近一次 commit（⚠ 不可逆，谨慎使用）</span>
+<span class="cmd">git reset --hard</span> HEAD~1
+<span class="comment"># 4. 安全回退指定 commit，生成一条新的反向 commit（推荐）</span>
+<span class="cmd">git revert</span> abc1234
+      </div>
+      <div class="compare-row" style="margin-top:14px">
+        <div class="compare-col good"><h4>✅ 推荐：git revert</h4><p>生成一条新的"反向 commit"，历史完整可追溯。团队协作时最安全，不会改写历史。</p></div>
+        <div class="compare-col bad"><h4>⚠ 谨慎：git reset --hard</h4><p>彻底删除 commit 记录，无法恢复。只在确定不要那次改动时使用。个人项目偶尔用，团队项目禁止。</p></div>
+      </div>
+      <p style="margin-top:14px;font-size:14px;color:var(--text-secondary)">💡 <strong>Vibe Coding 场景</strong>：AI 改坏了整个文件？<code>git checkout -- .</code> 一键恢复整个项目到上次存档。然后重新给 AI 描述需求。</p>
+    </div></div>
+
+    <!-- Slide 11: Tag -->
+    <div class="slide" style="overflow-y:auto;align-items:flex-start;"><div class="slide-content" style="padding-top:60px;padding-bottom:60px;">
+      <span class="section-num">2.3</span>
+      <div class="section-label">版本控制</div>
+      <h2 class="section-title">Tag 版本：标记里程碑</h2>
+      <p class="section-desc">Tag 给某个 commit 贴一个"里程碑标签"——存档点中的存档点。v1.0 发布时打一个 tag，日后随时回溯到这个版本。</p>
+      <div class="code-block">
+<span class="comment"># 轻量标签（简单标记，不包含额外信息）</span>
+<span class="cmd">git tag</span> v1.0.0
+<span class="comment"># 附注标签（推荐：包含作者、日期、说明）</span>
+<span class="cmd">git tag -a</span> v1.0.0 -m <span class="string">"首次发布：完整 Todo App"</span>
+<span class="comment"># 查看所有标签</span>
+<span class="cmd">git tag -l</span>
+<span class="comment"># 查看标签详情</span>
+<span class="cmd">git show</span> v1.0.0
+<span class="comment"># 补打标签（给之前的某次 commit 打 tag）</span>
+<span class="cmd">git tag -a</span> v0.5.0 abc1234 -m <span class="string">"localStorage 功能完成"</span>
+      </div>
+      <div class="info-cards" style="margin-top:14px">
+        <div class="info-card"><h3>轻量标签 vs 附注标签</h3><p>轻量标签只存一个 commit 指针。附注标签存完整的元信息（打标签者、日期、说明），推荐正式发布时使用附注标签。</p></div>
+        <div class="info-card"><h3>Vibe Coding 实践</h3><p>每完成一个可演示的版本就打一个 tag。tag 记录了你学习过程中的每个里程碑，回头看很有成就感。</p></div>
+      </div>
+    </div></div>
+
+    <!-- Slide 12: Remote Push -->
+    <div class="slide" style="overflow-y:auto;align-items:flex-start;"><div class="slide-content" style="padding-top:60px;padding-bottom:60px;">
+      <span class="section-num">2.3</span>
+      <div class="section-label">版本控制</div>
+      <h2 class="section-title">远程仓库与推送</h2>
+      <p class="section-desc">本地代码只是你的电脑上的一份拷贝。推送到远程仓库（GitHub）才是真正的"云端备份"，也是团队协作和部署的基础。</p>
       <div class="info-cards">
-        <div class="info-card"><h3>Git 版本控制</h3><p>每完成一个 Round 就 commit 一次。VS Code 左侧树枝图标（<code>Ctrl+Shift+G</code>）可视化操作：Stage → 写提交信息 → Commit。AI 改坏了？右键 → Discard Changes 恢复。</p></div>
-        <div class="info-card"><h3>命令行动方式</h3><p><code>git init</code> → <code>git add .</code> → <code>git commit -m "Round 1：添加任务"</code><br>推送到 GitHub：<code>git remote add origin</code> → <code>git push -u origin main</code></p></div>
+        <div class="info-card"><h3>1. 在 GitHub 创建仓库</h3><p>GitHub 右上角 +→ New repository → 填仓库名（如 todo-app）→ ⚠ 不要勾选 README 和 .gitignore → Create。</p></div>
+        <div class="info-card"><h3>2. 关联远程仓库</h3><p>GitHub 创建后会显示引导命令，复制 SSH 地址：<br><code>git remote add origin git@github.com:用户名/todo-app.git</code></p></div>
+      </div>
+      <div class="code-block" style="margin-top:14px">
+<span class="comment"># 查看远程仓库地址</span>
+<span class="cmd">git remote -v</span>
+<span class="comment"># 首次推送（-u 建立追踪，之后只需 git push）</span>
+<span class="cmd">git push -u</span> origin main
+<span class="comment"># 推送所有标签</span>
+<span class="cmd">git push --tags</span>
+      </div>
+    </div></div>
+
+    <!-- Slide 13: Merge Conflict -->
+    <div class="slide" style="overflow-y:auto;align-items:flex-start;"><div class="slide-content" style="padding-top:60px;padding-bottom:60px;">
+      <span class="section-num">2.3</span>
+      <div class="section-label">版本控制</div>
+      <h2 class="section-title">解决合并冲突</h2>
+      <p class="section-desc">两个分支改了同一个文件的同一行代码，合并时 Git 不知道该听谁的——这就是冲突。冲突不可怕，理解了原理就能从容处理。</p>
+      <div class="code-block">
+<span class="comment"># 模拟冲突：main 分支和 feature 分支各改一行</span>
+<span class="cmd">git switch -c</span> feature-test
+<span class="comment"># 修改 app.js 某行 → commit</span>
+<span class="cmd">git switch</span> main
+<span class="comment"># 修改 app.js 同一行 → commit</span>
+<span class="cmd">git merge</span> feature-test
+<span class="comment"># 输出：CONFLICT (content): Merge conflict in app.js</span>
+<span class="comment"># 冲突标记：</span>
+<span class="string">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</span>
+<span class="string">  main 分支的版本</span>
+<span class="string">=======</span>
+<span class="string">  feature 分支的版本</span>
+<span class="string">&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature-test</span>
+      </div>
+      <div class="info-cards" style="margin-top:14px">
+        <div class="info-card"><h3>VS Code 可视化解决</h3><p>冲突文件在 VS Code 中会用颜色标记，提供三个按钮：<br><strong>Accept Current</strong>（保留 main）| <strong>Accept Incoming</strong>（保留 feature）| <strong>Accept Both</strong>（两者都留）<br>选好后 Stage → Commit 即可。</p></div>
+        <div class="info-card"><h3>放弃合并</h3><p>如果冲突太复杂想重来：<br><code>git merge --abort</code><br>回到合并前的状态，毫发无伤。</p></div>
+      </div>
+    </div></div>
+
+    <!-- Slide 14: Multi Remote + Deploy -->
+    <div class="slide" style="overflow-y:auto;align-items:flex-start;"><div class="slide-content" style="padding-top:60px;padding-bottom:60px;">
+      <span class="section-num">2.4</span>
+      <div class="section-label">上线</div>
+      <h2 class="section-title">多远程仓库 & 部署上线</h2>
+      <p class="section-desc">代码同时推送到 GitHub（部署 Pages）和 Gitee（国内访问快），一次改动推到多个平台。</p>
+      <div class="code-block">
+<span class="comment"># 添加多个远程仓库（给同一个 remote 起不同名字）</span>
+<span class="cmd">git remote add</span> github git@github.com:用户名/todo-app.git
+<span class="cmd">git remote add</span> gitee git@gitee.com:用户名/todo-app.git
+<span class="comment"># 查看所有远程仓库</span>
+<span class="cmd">git remote -v</span>
+<span class="comment"># 一次性推到多个平台</span>
+<span class="cmd">git push</span> github main && <span class="cmd">git push</span> gitee main
+<span class="cmd">git push</span> github --tags && <span class="cmd">git push</span> gitee --tags
       </div>
       <div class="info-cards" style="margin-top:14px">
         <div class="info-card"><h3>GitHub Pages 部署</h3><p>推送代码到 GitHub → Settings → Pages → 选择 main 分支 → Save。几分钟后获得公网链接：<code>https://你的用户名.github.io/todo-app/</code></p></div>
-        <div class="info-card"><h3>完整闭环</h3><p>描述需求 → AI 写代码 → 你验证 → 修 bug → 部署上线 → 发给朋友试用 → 收集反馈 → 继续迭代。你已经走通了。</p></div>
+        <div class="info-card"><h3>完整闭环</h3><p>描述需求 → AI 写代码 → 你验证 → 修 bug → 部署上线 → 发给朋友试用 → 收集反馈 → 继续迭代。你已经走通了 Vibe Coding 的完整链路。</p></div>
       </div>
     </div></div>
 

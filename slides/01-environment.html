@@ -92,23 +92,25 @@
 <nav class="side-nav" id="sideNav">
   <div class="side-nav-title">环境安装篇</div>
   <a class="active" data-index="0">终端入门</a>
-  <a data-index="1">Git 安装与配置</a>
-  <a data-index="2">Node.js 安装</a>
-  <a data-index="3">VS Code 安装与配置</a>
-  <a data-index="4">Docker Desktop</a>
-  <a data-index="5">Podman Desktop</a>
-  <a data-index="6">Claude Code</a>
-  <a data-index="7">Codex 安装与配置</a>
-  <a data-index="8">CC-Switch 安装与配置</a>
-  <a data-index="9">Claude Code vs Codex</a>
-  <a data-index="10">2026 大模型格局</a>
-  <a data-index="11">第一梯队 · 旗舰模型</a>
-  <a data-index="12">第二梯队 · DeepSeek & Kimi</a>
-  <a data-index="13">第二梯队 · MiniMax & GLM</a>
-  <a data-index="14">第三梯队 · 轻量模型</a>
-  <a data-index="15">国产 AI vs 海外实测</a>
-  <a data-index="16">按场景选模型</a>
-  <a data-index="17">环境检查清单</a>
+  <a data-index="1">PowerShell 7 安装</a>
+  <a data-index="2">PS7 · UTF-8 编码</a>
+  <a data-index="3">Git 安装与配置</a>
+  <a data-index="4">Node.js 安装</a>
+  <a data-index="5">VS Code 安装与配置</a>
+  <a data-index="6">Docker Desktop</a>
+  <a data-index="7">Podman Desktop</a>
+  <a data-index="8">Claude Code</a>
+  <a data-index="9">Codex 安装与配置</a>
+  <a data-index="10">CC-Switch 安装与配置</a>
+  <a data-index="11">Claude Code vs Codex</a>
+  <a data-index="12">2026 大模型格局</a>
+  <a data-index="13">第一梯队 · 旗舰模型</a>
+  <a data-index="14">第二梯队 · DeepSeek & Kimi</a>
+  <a data-index="15">第二梯队 · MiniMax & GLM</a>
+  <a data-index="16">第三梯队 · 轻量模型</a>
+  <a data-index="17">国产 AI vs 海外实测</a>
+  <a data-index="18">按场景选模型</a>
+  <a data-index="19">环境检查清单</a>
   <a href="index.html" class="back-link">← 返回首页</a>
 </nav>
 
@@ -136,6 +138,54 @@
       </table>
     </div></div>
 
+    <!-- Slide 1.1.5: PowerShell 7 Install -->
+    <div class="slide"><div class="slide-content">
+      <span class="section-num">1.1.5</span>
+      <div class="section-label">终端升级</div>
+      <h2 class="section-title">PowerShell 7 安装与配置</h2>
+      <p class="section-desc">Windows 自带的 PowerShell 5.1 基于 .NET Framework，默认编码是 GBK（CP936），处理中文、Node.js、Python 输出时极易乱码。PowerShell 7 基于 .NET Core，原生 UTF-8 支持，是 Vibe Coding 的推荐终端。</p>
+      <div class="info-cards">
+        <div class="info-card"><h3>为什么需要 PS7？</h3><p>PS5.1 的 <code>Get-Content</code> 读取 UTF-8 文件会乱码、管道传中文经常出错、Node/Python 中文输出行为不一致。PS7 彻底解决了这些问题。</p></div>
+        <div class="info-card"><h3>推荐：winget 安装</h3><p>管理员 PowerShell 运行：<br><code>winget install --id Microsoft.PowerShell --source winget</code><br>验证：<code>pwsh -v</code> 应显示 7.x.x</p></div>
+      </div>
+      <div class="info-cards" style="margin-top:14px">
+        <div class="info-card"><h3>查找 pwsh.exe 路径</h3><p><code>where.exe pwsh</code> 或 <code>(Get-Command pwsh).Source</code><br>winget 安装的路径可能在 <code>AppData\Local\Microsoft\WindowsApps\</code> 下，Windows Terminal 配置需要用到此路径。</p></div>
+        <div class="info-card"><h3>Windows Terminal 设为默认</h3><p>打开 Terminal → <code>Ctrl+,</code> 进入设置 → 添加新配置文件 → 命令行填 pwsh.exe 完整路径 → 默认配置文件选择 PowerShell 7。</p></div>
+      </div>
+    </div></div>
+
+    <!-- Slide 1.1.6: PowerShell 7 UTF-8 + Verify -->
+    <div class="slide" style="overflow-y:auto;align-items:flex-start;"><div class="slide-content" style="padding-top:60px;padding-bottom:60px;">
+      <span class="section-num">1.1.6</span>
+      <div class="section-label">终端升级</div>
+      <h2 class="section-title">PowerShell 7 · UTF-8 配置与验证</h2>
+      <p class="section-desc">安装完 PS7 后，还需要配置 Profile 文件确保每次启动时自动切换到 UTF-8 编码，一劳永逸解决中文乱码问题。</p>
+      <div class="code-block">
+<span class="comment"># 1. 创建 Profile 文件（如果不存在）</span>
+<span class="cmd">if</span> (!(Test-Path $PROFILE)) { New-Item -ItemType File -Path $PROFILE -Force }
+<span class="comment"># 2. 一行命令写入 UTF-8 配置</span>
+<span class="cmd">@'</span>
+<span class="string">$utf8 = [System.Text.UTF8Encoding]::new($false)
+[Console]::InputEncoding = $utf8
+[Console]::OutputEncoding = $utf8
+$OutputEncoding = $utf8
+$PSDefaultParameterValues['Out-File:Encoding'] = 'utf8'
+$PSDefaultParameterValues['Set-Content:Encoding'] = 'utf8'
+$PSDefaultParameterValues['Add-Content:Encoding'] = 'utf8'</span>
+<span class="cmd">'@ | Out-File</span> -FilePath $PROFILE -Encoding utf8
+<span class="comment"># 3. 立即生效</span>
+<span class="cmd">. $PROFILE</span>
+      </div>
+      <div class="info-cards" style="margin-top:14px">
+        <div class="info-card"><h3>验证配置</h3><p><code>$PSVersionTable.PSVersion</code> → Major 应为 7<br><code>$OutputEncoding.WebName</code> → 应为 utf-8<br><code>[Console]::InputEncoding.WebName</code> → 应为 utf-8</p></div>
+        <div class="info-card"><h3>VS Code 集成</h3><p>settings.json 中添加：<br><code>"terminal.integrated.defaultProfile.windows": "PowerShell 7"</code><br>并配置 profiles 指向 pwsh.exe 路径。</p></div>
+      </div>
+      <div class="compare-row" style="margin-top:14px">
+        <div class="compare-col good"><h4>推荐方案</h4><p>使用 Profile 配置 UTF-8，仅对当前用户生效，不影响系统其他程序，安全可控。</p></div>
+        <div class="compare-col bad"><h4>备选方案</h4><p>设置 → 语言设置 → 管理语言设置 → 更改系统区域设置 → 勾选"Beta: Unicode UTF-8"。但这是全局修改，可能影响某些老软件的正常运行。</p></div>
+      </div>
+    </div></div>
+
     <!-- Slide 2: Git -->
     <div class="slide"><div class="slide-content">
       <span class="section-num">1.2</span>
@@ -161,10 +211,10 @@
       <h2 class="section-title">Node.js 安装</h2>
       <p class="section-desc">Node.js 让你在电脑上运行 JavaScript。几乎所有前端项目、Next.js、Claude Code 本身都依赖它。</p>
       <div class="info-cards">
-        <div class="info-card"><h3>推荐：nvm-windows</h3><p>版本管理工具，随时切换 Node 版本。github.com/coreybutler/nvm-windows 下载安装。<br><code>nvm install lts</code> → <code>nvm use lts</code></p></div>
+        <div class="info-card"><h3>推荐：官网安装</h3><p>访问 <a href="https://nodejs.org/zh-cn" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline;">nodejs.org/zh-cn</a>，下载 LTS 版本安装包，一路 Next 即可。这是最稳定、最直接的安装方式，适合绝大多数用户。</p></div>
+        <div class="info-card"><h3>备选：nvm-windows</h3><p>版本管理工具，随时切换 Node 版本。github.com/coreybutler/nvm-windows 下载安装。<br><code>nvm install lts</code> → <code>nvm use lts</code></p></div>
         <div class="info-card"><h3>Windows 脚本限制处理</h3><p>PowerShell 默认禁止运行脚本，npm 报错 <code>无法加载文件...npm.ps1，因为在此系统上禁止运行脚本</code>。<br>解决：管理员 PowerShell 运行 <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code>，输入 Y 确认。</p></div>
-        <div class="info-card"><h3>npm 国内源配置</h3><p><code>npm config set registry https://registry.npmmirror.com</code><br>避免从国外源下载缓慢。</p></div>
-        <div class="info-card"><h3>全局安装目录</h3><p><code>npm config set prefix /d/npm-global</code><br>自定义路径避免 C 盘爆满，别忘了加 PATH。</p></div>
+        <div class="info-card"><h3>npm 配置建议</h3><p>国内源：<code>npm config set registry https://registry.npmmirror.com</code><br>全局安装目录：<code>npm config set prefix /d/npm-global</code>（自定义路径避免 C 盘爆满，别忘了加 PATH）</p></div>
       </div>
     </div></div>
 
