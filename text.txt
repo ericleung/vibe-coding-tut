@@ -1,0 +1,2 @@
+使用 chrome devtools mcp 打开淘宝网 https://www.taobao.com/，列出销量前10的开放式蓝牙耳机，要求强调产品的优点/特点，使用图文的方式，制风格A电子杂志风的PPT ，生成在目录 example1 下
+
