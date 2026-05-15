@@ -30,7 +30,10 @@
   .carousel { height: 100vh; margin-right: var(--nav-width); position: relative; }
   .slides { display: flex; height: 100%; transition: transform 0.6s cubic-bezier(0.25,0.1,0.25,1); }
   .slide { min-width: calc(100vw - var(--nav-width)); height: 100vh; display: flex; align-items: center; justify-content: center; padding: 60px 80px; }
-  .slide-content { max-width: 720px; width: 100%; }
+  .slide-content { max-width: 720px; width: 100%; max-height: calc(100vh - 120px); overflow-y: auto; padding-right: 12px; }
+  .slide-content::-webkit-scrollbar { width: 6px; }
+  .slide-content::-webkit-scrollbar-track { background: transparent; }
+  .slide-content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
   /* Shared */
   .section-label { font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 10px; }
   .section-title { font-size: clamp(26px, 3.8vw, 38px); font-weight: 700; letter-spacing: -0.8px; margin-bottom: 14px; }
@@ -163,7 +166,7 @@
     </div></div>
 
     <!-- Slide 4b: Git Init -->
-    <div class="slide" style="overflow-y:auto;align-items:flex-start;"><div class="slide-content" style="padding-top:60px;padding-bottom:60px;">
+    <div class="slide"><div class="slide-content">
       <span class="section-num">2.2</span>
       <div class="section-label">版本控制</div>
       <h2 class="section-title">Git 初始化与首次提交</h2>
@@ -202,7 +205,7 @@
     </div></div>
 
     <!-- Slide 6: Git Daily -->
-    <div class="slide" style="overflow-y:auto;align-items:flex-start;"><div class="slide-content" style="padding-top:60px;padding-bottom:60px;">
+    <div class="slide"><div class="slide-content">
       <span class="section-num">2.2</span>
       <div class="section-label">版本控制</div>
       <h2 class="section-title">Git 日常：查看状态与历史</h2>
@@ -243,7 +246,7 @@
     </div></div>
 
     <!-- Slide 8: Git Branch -->
-    <div class="slide" style="overflow-y:auto;align-items:flex-start;"><div class="slide-content" style="padding-top:60px;padding-bottom:60px;">
+    <div class="slide"><div class="slide-content">
       <span class="section-num">2.2</span>
       <div class="section-label">版本控制</div>
       <h2 class="section-title">Git 分支管理</h2>
@@ -302,7 +305,7 @@
     </div></div>
 
     <!-- Slide 11: Tag -->
-    <div class="slide" style="overflow-y:auto;align-items:flex-start;"><div class="slide-content" style="padding-top:60px;padding-bottom:60px;">
+    <div class="slide"><div class="slide-content">
       <span class="section-num">2.3</span>
       <div class="section-label">版本控制</div>
       <h2 class="section-title">Tag 版本：标记里程碑</h2>
@@ -326,7 +329,7 @@
     </div></div>
 
     <!-- Slide 12: Remote Push -->
-    <div class="slide" style="overflow-y:auto;align-items:flex-start;"><div class="slide-content" style="padding-top:60px;padding-bottom:60px;">
+    <div class="slide"><div class="slide-content">
       <span class="section-num">2.3</span>
       <div class="section-label">版本控制</div>
       <h2 class="section-title">远程仓库与推送</h2>
@@ -346,7 +349,7 @@
     </div></div>
 
     <!-- Slide 13: Merge Conflict -->
-    <div class="slide" style="overflow-y:auto;align-items:flex-start;"><div class="slide-content" style="padding-top:60px;padding-bottom:60px;">
+    <div class="slide"><div class="slide-content">
       <span class="section-num">2.3</span>
       <div class="section-label">版本控制</div>
       <h2 class="section-title">解决合并冲突</h2>
@@ -373,7 +376,7 @@
     </div></div>
 
     <!-- Slide 14: Multi Remote + Deploy -->
-    <div class="slide" style="overflow-y:auto;align-items:flex-start;"><div class="slide-content" style="padding-top:60px;padding-bottom:60px;">
+    <div class="slide"><div class="slide-content">
       <span class="section-num">2.4</span>
       <div class="section-label">上线</div>
       <h2 class="section-title">多远程仓库 & 部署上线</h2>

@@ -28,7 +28,10 @@
   .carousel { height: 100vh; margin-right: var(--nav-width); position: relative; }
   .slides { display: flex; height: 100%; transition: transform 0.6s cubic-bezier(0.25,0.1,0.25,1); }
   .slide { min-width: calc(100vw - var(--nav-width)); height: 100vh; display: flex; align-items: center; justify-content: center; padding: 60px 80px; }
-  .slide-content { max-width: 750px; width: 100%; }
+  .slide-content { max-width: 750px; width: 100%; max-height: calc(100vh - 120px); overflow-y: auto; padding-right: 12px; }
+  .slide-content::-webkit-scrollbar { width: 6px; }
+  .slide-content::-webkit-scrollbar-track { background: transparent; }
+  .slide-content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
   .section-label { font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 10px; }
   .section-title { font-size: clamp(26px, 3.8vw, 36px); font-weight: 700; letter-spacing: -0.8px; margin-bottom: 14px; }
   .section-desc { font-size: 15px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 24px; }
@@ -59,10 +62,6 @@
   .indicator { width: 24px; height: 3px; border-radius: 2px; background: var(--border); border: none; cursor: pointer; transition: all 0.3s; }
   .indicator.active { background: var(--accent); width: 36px; }
   .kbd-hint { position: fixed; bottom: 52px; left: 50%; transform: translateX(calc(-50% - var(--nav-width)/2)); font-size: 11px; color: #ccc; z-index: 99; }
-  .scrollable .slide-content { max-height: 80vh; overflow-y: auto; padding-right: 12px; }
-  .scrollable .slide-content::-webkit-scrollbar { width: 6px; }
-  .scrollable .slide-content::-webkit-scrollbar-track { background: transparent; }
-  .scrollable .slide-content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
   @media (max-width: 768px) {
     :root { --nav-width: 0px; }
     .side-nav { display: none; }
@@ -128,7 +127,7 @@
     </div></div>
 
     <!-- Slide 3: OpenSpec Commands -->
-    <div class="slide scrollable"><div class="slide-content">
+    <div class="slide"><div class="slide-content">
       <span class="section-num">E</span>
       <div class="section-label">Reference</div>
       <h2 class="section-title">OpenSpec 命令详解</h2>
@@ -157,7 +156,7 @@
     </div></div>
 
     <!-- Slide 4: User Story Writing Tips -->
-    <div class="slide scrollable"><div class="slide-content">
+    <div class="slide"><div class="slide-content">
       <span class="section-num">F</span>
       <div class="section-label">Best Practices</div>
       <h2 class="section-title">用户故事编写技巧</h2>
@@ -175,7 +174,7 @@
     </div></div>
 
     <!-- Slide 5: FAQ -->
-    <div class="slide scrollable"><div class="slide-content">
+    <div class="slide"><div class="slide-content">
       <span class="section-num">B</span>
       <div class="section-label">Troubleshooting</div>
       <h2 class="section-title">常见报错 FAQ</h2>
@@ -222,7 +221,7 @@
     </div></div>
 
     <!-- Slide 8: Glossary 2 -->
-    <div class="slide scrollable"><div class="slide-content">
+    <div class="slide"><div class="slide-content">
       <span class="section-num">D</span>
       <div class="section-label">Glossary</div>
       <h2 class="section-title">术语表（二）</h2>

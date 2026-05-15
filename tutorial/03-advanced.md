@@ -837,6 +837,8 @@ Drizzle 的另一个流行选择是 Prisma：
 
 ## 3.4.6 ChromeDevToolsMCP / Playwright 自动化测试
 
+> **📖 完整专题**：本教程有专门一篇《实用 MCP 及 Skills》深入讲解 Chrome DevTools MCP 的全部工具、Playwright 的安装与使用、以及两个网页 PPT Skill。本节聚焦在全栈开发流程中如何使用它们完成测试工作。详见 `04-mcp-skills.md`。
+
 ### ChromeDevToolsMCP：让 AI 直接操控浏览器
 
 MCP（Model Context Protocol）让 Claude Code 可以调用外部工具。ChromeDevToolsMCP 就是其中一个——让 Claude Code 可以直接操控你的 Chrome 浏览器。
@@ -1320,3 +1322,5 @@ CLAUDE.md 是放在项目根目录的一份文件，Claude Code 每次启动时�
 - CLAUDE.md + 拆解策略 + review = AI 协作效率翻倍
 
 配合附录的速查表，你现在可以独立用 AI 做出有用户系统、有数据库、能部署上线、能分享给朋友用的完整全栈项目了。
+
+下一篇《实用 MCP 及 Skills》将带你深入浏览器自动化测试和 AI 设计交付——用 MCP 操控 Chrome、用 Playwright 写 E2E、用 Skill 生成网页 PPT。

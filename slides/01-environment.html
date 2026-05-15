@@ -30,7 +30,10 @@
   .carousel { height: 100vh; margin-right: var(--nav-width); position: relative; }
   .slides { display: flex; height: 100%; transition: transform 0.6s cubic-bezier(0.25,0.1,0.25,1); }
   .slide { min-width: calc(100vw - var(--nav-width)); height: 100vh; display: flex; align-items: center; justify-content: center; padding: 60px 80px; }
-  .slide-content { max-width: 720px; width: 100%; }
+  .slide-content { max-width: 720px; width: 100%; max-height: calc(100vh - 120px); overflow-y: auto; padding-right: 12px; }
+  .slide-content::-webkit-scrollbar { width: 6px; }
+  .slide-content::-webkit-scrollbar-track { background: transparent; }
+  .slide-content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
   /* Typography */
   .section-label { font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 10px; }
   .section-title { font-size: clamp(26px, 3.8vw, 38px); font-weight: 700; letter-spacing: -0.8px; margin-bottom: 14px; }
@@ -155,7 +158,7 @@
     </div></div>
 
     <!-- Slide 1.1.6: PowerShell 7 UTF-8 + Verify -->
-    <div class="slide" style="overflow-y:auto;align-items:flex-start;"><div class="slide-content" style="padding-top:60px;padding-bottom:60px;">
+    <div class="slide"><div class="slide-content">
       <span class="section-num">1.1.6</span>
       <div class="section-label">终端升级</div>
       <h2 class="section-title">PowerShell 7 · UTF-8 配置与验证</h2>
@@ -183,6 +186,17 @@ $PSDefaultParameterValues['Add-Content:Encoding'] = 'utf8'</span>
       <div class="compare-row" style="margin-top:14px">
         <div class="compare-col good"><h4>推荐方案</h4><p>使用 Profile 配置 UTF-8，仅对当前用户生效，不影响系统其他程序，安全可控。</p></div>
         <div class="compare-col bad"><h4>备选方案</h4><p>设置 → 语言设置 → 管理语言设置 → 更改系统区域设置 → 勾选"Beta: Unicode UTF-8"。但这是全局修改，可能影响某些老软件的正常运行。</p></div>
+      </div>
+      <div class="subtitle" style="margin-top:28px">ripgrep (rg) 安装</div>
+      <div class="code-block" style="margin-top:10px">
+<span class="comment"># 4. 安装 ripgrep (rg) —— 超快的文本搜索工具</span>
+<span class="cmd">winget install</span> BurntSushi.ripgrep.MSVC
+<span class="comment"># 验证安装</span>
+<span class="cmd">rg --version</span>
+      </div>
+      <div class="info-cards" style="margin-top:14px">
+        <div class="info-card"><h3>rg 是什么？</h3><p><code>rg</code>（ripgrep）是 Rust 编写的超高速文本搜索工具，在速度和易用性上全面超越 <code>grep</code> 和 <code>findstr</code>。能自动忽略 <code>.gitignore</code> 中的文件，递归搜索代码库只需毫秒级。</p></div>
+        <div class="info-card"><h3>为什么必须装？</h3><p>Claude Code / Codex 等 AI 编程工具内部大量依赖 <code>rg</code> 进行代码搜索与上下文理解。<strong>没有 rg，AI 的代码搜索能力会直接降级</strong>——这是环境准备中最基础也最容易被忽略的一环。</p></div>
       </div>
     </div></div>
 

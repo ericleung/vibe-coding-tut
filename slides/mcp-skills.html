@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实用MCP 及 Skills · Vibe Coding 教程</title>
+<style>
+  :root {
+    --bg: #FAF7F2; --bg-card: #FFFFFF; --text: #1A1A1A;
+    --text-secondary: #6B6B6B; --accent: #0D7C6B; --accent-hover: #0A6B5C;
+    --accent2: #D97757; --border: #E8E3DD;
+    --shadow: 0 2px 16px rgba(0,0,0,0.06); --shadow-lg: 0 8px 40px rgba(0,0,0,0.08);
+    --radius: 16px; --nav-width: 200px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); overflow: hidden; height: 100vh; }
+  .side-nav {
+    position: fixed; right: 0; top: 0; bottom: 0; width: var(--nav-width);
+    background: rgba(255,255,255,0.85); backdrop-filter: blur(12px);
+    border-left: 1px solid var(--border); padding: 40px 20px; z-index: 100;
+    display: flex; flex-direction: column; gap: 2px; overflow-y: auto;
+  }
+  .side-nav-title { font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 12px; }
+  .side-nav a { text-decoration: none; font-size: 12px; color: var(--text-secondary); padding: 7px 10px; border-radius: 7px; transition: all 0.2s; display: block; font-weight: 500; cursor: pointer; }
+  .side-nav a:hover, .side-nav a.active { background: rgba(13,124,107,0.08); color: var(--accent); }
+  .back-link { display: block; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border); font-size: 13px; color: var(--text-secondary); text-decoration: none; }
+  .back-link:hover { color: var(--accent); }
+  .carousel { height: 100vh; margin-right: var(--nav-width); position: relative; }
+  .slides { display: flex; height: 100%; transition: transform 0.6s cubic-bezier(0.25,0.1,0.25,1); }
+  .slide { min-width: calc(100vw - var(--nav-width)); height: 100vh; display: flex; align-items: center; justify-content: center; padding: 60px 80px; }
+  .slide-content { max-width: 750px; width: 100%; max-height: calc(100vh - 120px); overflow-y: auto; padding-right: 12px; }
+  .slide-content::-webkit-scrollbar { width: 6px; }
+  .slide-content::-webkit-scrollbar-track { background: transparent; }
+  .slide-content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  .section-label { font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 10px; }
+  .section-title { font-size: clamp(26px, 3.8vw, 38px); font-weight: 700; letter-spacing: -0.8px; margin-bottom: 14px; }
+  .section-desc { font-size: 15px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 24px; }
+  .section-num { font-size: 80px; font-weight: 800; color: rgba(13,124,107,0.06); position: absolute; top: 30px; left: 40px; line-height: 1; pointer-events: none; }
+  .info-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .info-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 24px; box-shadow: var(--shadow); }
+  .info-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .info-card p, .info-card li { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+  .info-card.featured { border-left: 3px solid var(--accent); }
+  code { background: rgba(13,124,107,0.08); color: var(--accent); padding: 2px 7px; border-radius: 5px; font-size: 12px; font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace; }
+  .code-block { background: #1A1A2E; color: #E8E3DD; border-radius: 12px; padding: 16px 22px; font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace; font-size: 12px; line-height: 1.7; overflow-x: auto; margin: 12px 0; white-space: pre-wrap; tab-size: 4; }
+  .code-block .comment { color: #8B8B8B; }
+  .code-block .cmd { color: #7CB77C; }
+  .code-block .string { color: #E8966A; }
+  .code-block .hl { color: #E8966A; }
+  .code-block .kw { color: #6E9FD4; }
+  .bullet-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .bullet-list li { padding-left: 18px; position: relative; font-size: 14px; line-height: 1.5; }
+  .bullet-list li::before { content: '·'; position: absolute; left: 4px; color: var(--accent); font-weight: 700; font-size: 18px; line-height: 1.3; }
+  .compare-row { display: flex; gap: 14px; }
+  .compare-col { flex:1; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; }
+  .compare-col.good { border-left: 3px solid #5B8C5A; }
+  .compare-col.bad { border-left: 3px solid #D97757; }
+  .compare-col h4 { font-size: 13px; margin-bottom: 8px; }
+  .compare-col.warn { border-left: 3px solid #E8966A; }
+  .mini-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .mini-table th { text-align: left; padding: 9px 12px; border-bottom: 2px solid var(--border); font-weight: 600; font-size: 12px; color: var(--text-secondary); }
+  .mini-table td { padding: 9px 12px; border-bottom: 1px solid var(--border); }
+  .skill-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 24px; box-shadow: var(--shadow); margin-bottom: 14px; }
+  .skill-card h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+  .skill-card .meta { font-size: 12px; color: var(--accent); margin-bottom: 8px; }
+  .skill-card p { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+  .skill-card ul { margin-top: 8px; padding-left: 18px; }
+  .skill-card li { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+  .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .feature-chip { background: rgba(13,124,107,0.06); border: 1px solid rgba(13,124,107,0.15); border-radius: 8px; padding: 10px 12px; text-align: center; font-size: 12px; font-weight: 500; color: var(--accent); }
+  .indicators { position: fixed; bottom: 32px; left: 50%; transform: translateX(calc(-50% - var(--nav-width)/2)); display: flex; gap: 8px; z-index: 100; }
+  .indicator { width: 24px; height: 3px; border-radius: 2px; background: var(--border); border: none; cursor: pointer; transition: all 0.3s; }
+  .indicator.active { background: var(--accent); width: 36px; }
+  .kbd-hint { position: fixed; bottom: 52px; left: 50%; transform: translateX(calc(-50% - var(--nav-width)/2)); font-size: 11px; color: #ccc; z-index: 99; }
+  .subtitle { font-size: 18px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+  @media (max-width: 768px) {
+    :root { --nav-width: 0px; }
+    .side-nav { display: none; }
+    .carousel { margin-right: 0; }
+    .slide { min-width: 100vw; padding: 60px 24px; }
+    .info-cards, .feature-grid { grid-template-columns: 1fr; }
+    .compare-row { flex-direction: column; }
+    .section-num { display: none; }
+    .indicators, .kbd-hint { transform: translateX(-50%); }
+  }
+</style>
+</head>
+<body>
+<nav class="side-nav" id="sideNav">
+  <div class="side-nav-title">实用 MCP 及 Skills</div>
+  <a class="active" data-index="0">Chrome DevTools MCP</a>
+  <a data-index="1">Chrome MCP · 核心功能</a>
+  <a data-index="2">Playwright E2E 测试</a>
+  <a data-index="3">网页 PPT Skill ① · 歸藏</a>
+  <a data-index="4">网页 PPT Skill ② · 桦树设计</a>
+  <a href="index.html" class="back-link">← 返回首页</a>
+</nav>
+
+<div class="carousel" id="carousel">
+  <div class="slides" id="slides">
+
+<!-- Slide 1: Chrome DevTools MCP Overview -->
+<div class="slide"><div class="slide-content">
+  <span class="section-num">4.1</span>
+  <div class="section-label">MCP</div>
+  <h2 class="section-title">Chrome DevTools MCP</h2>
+  <p class="section-desc">Chrome DevTools MCP 是一个 MCP Server，让 Claude Code 能直接操控 Chrome 浏览器——打开网页、点击按钮、填写表单、截图、监控网络请求、分析性能，全部通过自然语言指令完成。</p>
+  <div class="info-cards">
+    <div class="info-card featured"><h3>它解决了什么问题？</h3><p>传统的 UI 测试需要手写代码定位元素、等待加载、断言结果。有了 Chrome MCP，你只需对 AI 说"打开首页，检查登录按钮是否存在，截图给我"——Claude Code 会直接操控浏览器完成操作。</p></div>
+    <div class="info-card"><h3>核心价值</h3><p>把"写测试代码"变成"描述测试步骤"。开发和调试过程中的浏览器交互不再需要手动操作——AI 替你点、替你填、替你截图验证。</p></div>
+  </div>
+  <div class="code-block" style="margin-top:14px">
+<span class="comment"># 安装 Chrome DevTools MCP</span>
+<span class="cmd">npx @anthropic-ai/mcp-server-chrome-devtools</span>
+  </div>
+  <div class="info-cards" style="margin-top:14px">
+    <div class="info-card"><h3>前置条件</h3><p>1. Chrome 浏览器已安装<br>2. 在 Claude Code 的 MCP 配置中注册该 Server<br>3. 配置完成后再启动 Claude Code，导航到目标页面即可开始使用</p></div>
+    <div class="info-card"><h3>配置示例 (claude.json)</h3><p>在 <code>mcpServers</code> 中添加 chrome-devtools 条目，指定 command 为 npx，并传入 Chrome 的调试端口参数。</p></div>
+  </div>
+</div></div>
+
+<!-- Slide 2: Chrome DevTools MCP 核心功能 -->
+<div class="slide"><div class="slide-content">
+  <span class="section-num">4.1</span>
+  <div class="section-label">MCP</div>
+  <h2 class="section-title">Chrome MCP · 核心工具一览</h2>
+  <p class="section-desc">Chrome DevTools MCP 提供了 20+ 个工具，覆盖页面导航、元素交互、网络监控、控制台调试、性能分析、无障碍审计的全流程。</p>
+
+  <table class="mini-table" style="margin-bottom:14px">
+    <tr><th style="width:10%">类别</th><th style="width:28%">工具</th><th>用途</th></tr>
+    <tr><td><strong>导航</strong></td><td><code>navigate_page</code></td><td>打开 URL / 前进 / 后退 / 刷新页面</td></tr>
+    <tr><td><strong>页面</strong></td><td><code>list_pages</code> / <code>select_page</code> / <code>new_page</code> / <code>close_page</code></td><td>管理多个浏览器标签页</td></tr>
+    <tr><td><strong>截图</strong></td><td><code>take_screenshot</code></td><td>截取页面或指定元素的截图（支持 PNG / JPEG / WebP）</td></tr>
+    <tr><td><strong>快照</strong></td><td><code>take_snapshot</code></td><td>获取页面的无障碍树文本快照（含元素 uid，供后续交互使用）</td></tr>
+    <tr><td><strong>交互</strong></td><td><code>click</code> / <code>fill</code> / <code>fill_form</code> / <code>hover</code> / <code>drag</code> / <code>press_key</code> / <code>type_text</code></td><td>模拟用户操作：点击、输入、拖拽、按键</td></tr>
+    <tr><td><strong>网络</strong></td><td><code>list_network_requests</code> / <code>get_network_request</code></td><td>查看所有网络请求及请求/响应详情</td></tr>
+    <tr><td><strong>控制台</strong></td><td><code>list_console_messages</code> / <code>get_console_message</code></td><td>读取 console.log / error / warn 等输出</td></tr>
+    <tr><td><strong>性能</strong></td><td><code>performance_start_trace</code> / <code>performance_stop_trace</code> / <code>performance_analyze_insight</code></td><td>录制性能 Trace，分析 LCP / INP / CLS 等 Core Web Vitals</td></tr>
+    <tr><td><strong>审计</strong></td><td><code>lighthouse_audit</code></td><td>运行 Lighthouse 审计（可访问性、SEO、最佳实践）</td></tr>
+    <tr><td><strong>脚本</strong></td><td><code>evaluate_script</code></td><td>在页面中执行任意 JavaScript 并获取返回值</td></tr>
+    <tr><td><strong>模拟</strong></td><td><code>emulate</code></td><td>模拟不同网络、CPU、地理位置、设备视口</td></tr>
+  </table>
+
+  <div class="info-cards">
+    <div class="info-card"><h3>典型场景</h3><p>UI 功能验证（登录流程是否正确）、视觉回归（截图对比）、性能诊断（页面为什么加载慢）、API 调试（确认请求是否发出、参数是否正确）、无障碍检查（Lighthouse 评分）。</p></div>
+    <div class="info-card"><h3>使用技巧</h3><p>先 <code>take_snapshot</code> 获取页面结构 → 根据 uid 进行 <code>click</code> / <code>fill</code> → 再 <code>take_screenshot</code> 确认结果。网络有问题的页面用 <code>emulate</code> 模拟慢网速测试加载表现。</p></div>
+  </div>
+</div></div>
+
+<!-- Slide 3: Playwright E2E Testing -->
+<div class="slide"><div class="slide-content">
+  <span class="section-num">4.2</span>
+  <div class="section-label">E2E Testing</div>
+  <h2 class="section-title">Playwright E2E 测试</h2>
+  <p class="section-desc">Playwright 是微软出品的端到端测试框架，支持 Chromium / Firefox / WebKit 三大浏览器引擎。结合 MCP，Claude Code 可以直接编写和运行 Playwright 测试脚本。</p>
+
+  <div class="compare-row" style="margin-bottom:14px">
+    <div class="compare-col good"><h4>Playwright 相比 Chrome MCP</h4><p>Playwright 适合<strong>可重复执行的自动化测试</strong>——写好脚本后可以跑 100 次不衰减。Chrome MCP 适合<strong>探索式交互</strong>——你一边描述一边让 AI 操作。两者互补。</p></div>
+    <div class="compare-col warn"><h4>什么时候用哪个？</h4><p>开发阶段用 Chrome MCP 快速验证 UI；上线前用 Playwright 编写回归测试套件，CI/CD 中自动运行，确保改动不引入 Bug。</p></div>
+  </div>
+
+  <div class="code-block">
+<span class="comment"># 安装 Playwright MCP Server</span>
+<span class="cmd">npm install -g</span> @playwright/mcp
+<span class="comment"># 在 Claude Code MCP 配置中注册</span>
+  </div>
+
+  <div class="info-cards" style="margin-top:14px">
+    <div class="info-card featured"><h3>核心能力</h3>
+      <ul class="bullet-list" style="margin-top:6px;font-size:13px">
+        <li style="font-size:13px"><strong>跨浏览器：</strong>同一套脚本跑 Chromium + Firefox + WebKit</li>
+        <li style="font-size:13px"><strong>自动等待：</strong>自动等待元素可交互，无需手写 sleep/wait</li>
+        <li style="font-size:13px"><strong>Trace Viewer：</strong>录制完整执行过程，回放每一帧的截图和日志</li>
+        <li style="font-size:13px"><strong>Codegen：</strong>手动操作浏览器 → 自动生成测试代码</li>
+        <li style="font-size:13px"><strong>并行测试：</strong>多个测试文件独立并发执行，显著加快速度</li>
+      </ul>
+    </div>
+    <div class="info-card"><h3>Vibe Coding 中的运用</h3>
+      <p style="margin-top:6px">1. 让 Claude Code 用 Playwright codegen 录制你的手动操作<br>2. AI 帮你优化和扩展测试用例<br>3. 把测试加入项目 CI/CD 流程<br>4. 每次 git push 自动跑 E2E</p>
+    </div>
+  </div>
+</div></div>
+
+<!-- Slide 4: PPT Skill 1 — guizang-ppt-skill -->
+<div class="slide"><div class="slide-content">
+  <span class="section-num">4.3</span>
+  <div class="section-label">Skills</div>
+  <h2 class="section-title">网页 PPT Skill ① · 歸藏</h2>
+  <p class="section-desc">设计师<strong>歸藏（op7418）</strong>将十年设计经验压缩进一个 Claude Code Skill，一句话就能生成杂志风格的横向翻页 HTML 幻灯片。灵感来自《Monocle》《卫报》《NYT》。</p>
+
+  <div class="code-block">
+<span class="comment"># 一键安装</span>
+<span class="cmd">npx skills add</span> https://github.com/op7418/guizang-ppt-skill --skill guizang-ppt-skill
+<span class="comment"># 触发关键词："帮我做一份杂志风 PPT""生成一个 horizontal swipe deck"</span>
+  </div>
+
+  <div class="info-cards" style="margin-top:14px">
+    <div class="info-card featured"><h3>10 种页面布局</h3><p>开场封面 · 章节幕封 · 数据大字报 · 左文右图 · 图片网格 · Pipeline 流程图 · 悬念问题 · 大引用 · Before/After 对比 · 图文混排</p></div>
+    <div class="info-card"><h3>5 套主题预设</h3><p>墨水经典 · 靛蓝瓷 · 森林墨 · 牛皮纸 · 沙丘。只能五选一，不开放自定义 hex——这是设计师的克制，确保每一套都经过精细打磨。</p></div>
+    <div class="info-card"><h3>WebGL 动态背景</h3><p>Hero 封面页内置流体/色散动画背景，视觉效果出众，适合 Demo Day、产品发布会等场景。</p></div>
+    <div class="info-card"><h3>单文件 HTML 输出</h3><p>生成的 PPT 是一个独立的 HTML 文件，双击浏览器即可打开。支持键盘 ← →、滚轮、触屏滑动翻页，ESC 键呼出缩略图索引。</p></div>
+  </div>
+
+  <div class="info-cards" style="margin-top:14px">
+    <div class="info-card"><h3>适合场景</h3><p>线下分享 / 私享会 / AI 产品发布 / Demo Day / 带个人风格的演讲</p></div>
+    <div class="info-card"><h3>不适合场景</h3><p>大量表格数据的汇报 / 培训课件 / 需要多人协作编辑 / 甲方要求 .pptx 格式</p></div>
+  </div>
+  <p style="margin-top:14px;font-size:12px;color:var(--text-secondary)">GitHub: <code>op7418/guizang-ppt-skill</code> · ⭐ 740+ · MIT 开源协议 · 支持 Claude Code / Codex</p>
+</div></div>
+
+<!-- Slide 5: PPT Skill 2 — huashu-design -->
+<div class="slide"><div class="slide-content">
+  <span class="section-num">4.4</span>
+  <div class="section-label">Skills</div>
+  <h2 class="section-title">网页 PPT Skill ② · 桦树设计</h2>
+  <p class="section-desc"><strong>Huashu Design（桦树设计）</strong>由独立开发者花叔创建，发布不到三周即获 12,500+ stars。定位是"打字、回车、一份能交付的设计"——不止于 PPT，覆盖原型、动画、信息图、设计评审。</p>
+
+  <div class="code-block">
+<span class="comment"># 一键安装</span>
+<span class="cmd">npx skills add</span> alchaincyf/huashu-design
+<span class="comment"># 跨 Agent 通用：Claude Code / Cursor / Codex / OpenClaw / Hermes</span>
+  </div>
+
+  <div class="info-cards" style="margin-top:14px">
+    <div class="info-card featured"><h3>六大核心能力</h3>
+      <table class="mini-table" style="margin-top:6px">
+        <tr><th style="width:28%">能力</th><th>交付物</th><th>耗时</th></tr>
+        <tr><td>交互原型</td><td>单文件 HTML，真实 iPhone 边框，可点击</td><td>10-15 min</td></tr>
+        <tr><td>演讲幻灯片</td><td>HTML deck + <strong>可编辑 PPTX</strong>（真文本框）</td><td>15-25 min</td></tr>
+        <tr><td>时间轴动画</td><td>MP4 (25/60fps) + GIF + BGM</td><td>8-12 min</td></tr>
+        <tr><td>设计变体</td><td>3+ 并排对比，实时调参</td><td>10 min</td></tr>
+        <tr><td>信息图</td><td>印刷级排版，可导 PDF / PNG / SVG</td><td>10 min</td></tr>
+        <tr><td>设计评审</td><td>雷达图 + Keep / Fix / Quick Wins</td><td>3 min</td></tr>
+      </table>
+    </div>
+    <div class="info-card"><h3>技术亮点</h3>
+      <ul class="bullet-list" style="margin-top:6px;font-size:13px">
+        <li style="font-size:13px"><strong>HTML → PPTX：</strong>html2pptx.js 读取 DOM computedStyle，逐元素翻译成 PowerPoint 对象，导出真文本框而非图片</li>
+        <li style="font-size:13px"><strong>动画引擎：</strong>Stage + Sprite 时间轴，支持 60fps 插帧 + BGM 合成</li>
+        <li style="font-size:13px"><strong>品牌协议：</strong>自动从品牌来源抓取色票与视觉规范</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="compare-row" style="margin-top:14px">
+    <div class="compare-col good"><h4>歸藏 PPT Skill</h4><p>定位精准：杂志风横滑 HTML 页面。10 种布局 + 5 套主题，设计师品味高度统一。适合追求<strong>视觉风格一致性</strong>的场景。</p></div>
+    <div class="compare-col good" style="border-left: 3px solid var(--accent)"><h4>桦树设计 Skill</h4><p>覆盖面广：原型 / PPT / 动画 / 信息图 / 评审五合一。支持 <strong>PPTX 导出</strong>和 MP4 动画。适合需要<strong>多样化交付物</strong>的场景。</p></div>
+  </div>
+
+  <div class="info-cards" style="margin-top:14px">
+    <div class="info-card"><h3>内置 20 种设计哲学</h3><p>即使没有品牌资产，Skill 也内置了 20 种设计原则作为兜底——从 Swiss Design 到 Brutalism，从 Material Design 到 Bauhaus，确保生成的设计有章可循。</p></div>
+    <div class="info-card"><h3>许可与限制</h3><p>个人使用免费（学习、研究、非商业项目）。商业使用需授权。不支持图层级可编辑的 PPTX → Figma 转换、不支持 3D/粒子系统等复杂动画。</p></div>
+  </div>
+  <p style="margin-top:14px;font-size:12px;color:var(--text-secondary)">GitHub: <code>alchaincyf/huashu-design</code> · ⭐ 12,500+ · Personal Free / Commercial Licensed · 跨 Agent 通用</p>
+</div></div>
+
+  </div>
+</div>
+<div class="indicators" id="indicators"></div>
+<div class="kbd-hint">← → 键盘切换 · 点击圆点跳转 · 右侧目录导航</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const slidesContainer = document.getElementById('slides');
+const indicatorsContainer = document.getElementById('indicators');
+const navLinks = document.querySelectorAll('.side-nav a[data-index]');
+let current = 0, isTransitioning = false;
+
+slides.forEach((_, i) => {
+  const btn = document.createElement('button');
+  btn.className = 'indicator' + (i === 0 ? ' active' : '');
+  btn.onclick = () => goTo(i);
+  indicatorsContainer.appendChild(btn);
+});
+
+function goTo(index) {
+  if (isTransitioning || index === current || index < 0 || index >= slides.length) return;
+  isTransitioning = true;
+  current = index;
+  slidesContainer.style.transform = `translateX(-${current * (window.innerWidth - 200)}px)`;
+  document.querySelectorAll('.indicator').forEach((d, i) => d.classList.toggle('active', i === current));
+  navLinks.forEach(a => a.classList.toggle('active', parseInt(a.dataset.index) === current));
+  setTimeout(() => isTransitioning = false, 600);
+}
+
+navLinks.forEach(a => a.addEventListener('click', () => goTo(parseInt(a.dataset.index))));
+
+window.addEventListener('resize', () => {
+  slidesContainer.style.transition = 'none';
+  slidesContainer.style.transform = `translateX(-${current * (window.innerWidth - 200)}px)`;
+  setTimeout(() => slidesContainer.style.transition = 'transform 0.6s cubic-bezier(0.25,0.1,0.25,1)', 50);
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') goTo(current + 1);
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') goTo(current - 1);
+});
+
+let touchStartX = 0;
+document.addEventListener('touchstart', e => touchStartX = e.changedTouches[0].screenX);
+document.addEventListener('touchend', e => {
+  const diff = touchStartX - e.changedTouches[0].screenX;
+  if (Math.abs(diff) > 50) goTo(current + (diff > 0 ? 1 : -1));
+});
+</script>
+</body>
+</html>

@@ -56,6 +56,153 @@ Windows Terminal 支持多标签页、配色主题、GPU 加速渲染，比系�
 
 而 **npm**（随 Node.js 一起安装）则是"装工具的工具"——它帮你安装和管理 JavaScript 生态里的各种库和工具。
 
+### PowerShell 7 安装
+
+#### 为什么需要 PS7？
+
+Windows 自带的 PowerShell 5.1 基于 .NET Framework，默认编码是 **GBK（CP936）**。处理中文、Node.js 输出、Python 输出时极易乱码。具体表现：
+
+- `Get-Content` 读取 UTF-8 文件会乱码
+- 管道传中文经常出错
+- Node/Python 的中文输出行为不一致
+
+**PowerShell 7** 基于 .NET Core，原生 UTF-8 支持，彻底解决了这些问题。它是 Vibe Coding 的推荐终端。
+
+#### 安装 PS7（winget）
+
+以**管理员身份**打开 PowerShell，运行：
+
+```powershell
+winget install --id Microsoft.PowerShell --source winget
+```
+
+安装完成后验证：
+
+```powershell
+# 注意：新安装的 PowerShell 7 命令是 pwsh，不是 powershell
+pwsh -v
+# 应显示 7.x.x
+```
+
+#### 查找 pwsh.exe 路径
+
+后续配置 Windows Terminal 需要用到此路径：
+
+```powershell
+where.exe pwsh
+# 或进入 PS7 后运行
+(Get-Command pwsh).Source
+# winget 安装的路径通常在：
+# C:\Users\你的用户名\AppData\Local\Microsoft\WindowsApps\
+```
+
+#### 将 PowerShell 7 设为 Windows Terminal 默认
+
+1. 打开 Windows Terminal → `Ctrl+,` 进入设置
+2. 添加新配置文件 → 命令行填 pwsh.exe 的完整路径
+3. 将默认配置文件切换为 PowerShell 7
+
+---
+
+### PS7 · UTF-8 编码配置
+
+安装完 PS7 后，还需要配置 **Profile 文件**，确保每次启动终端时自动切换到 UTF-8 编码——一劳永逸解决中文乱码。
+
+#### 配置方法
+
+打开 PowerShell 7（`pwsh`），依次运行：
+
+```powershell
+# 1. 创建 Profile 文件（如果不存在）
+if (!(Test-Path $PROFILE)) { New-Item -ItemType File -Path $PROFILE -Force }
+
+# 2. 一行命令写入 UTF-8 配置
+@'
+$utf8 = [System.Text.UTF8Encoding]::new($false)
+[Console]::InputEncoding = $utf8
+[Console]::OutputEncoding = $utf8
+$OutputEncoding = $utf8
+$PSDefaultParameterValues['Out-File:Encoding'] = 'utf8'
+$PSDefaultParameterValues['Set-Content:Encoding'] = 'utf8'
+$PSDefaultParameterValues['Add-Content:Encoding'] = 'utf8'
+'@ | Out-File -FilePath $PROFILE -Encoding utf8
+
+# 3. 立即生效（或重新打开终端）
+. $PROFILE
+```
+
+#### 验证配置
+
+```powershell
+$PSVersionTable.PSVersion        # Major 应为 7
+$OutputEncoding.WebName          # 应为 utf-8
+[Console]::InputEncoding.WebName # 应为 utf-8
+```
+
+#### VS Code 集成
+
+VS Code 的 `settings.json` 中添加：
+
+```json
+"terminal.integrated.defaultProfile.windows": "PowerShell 7"
+```
+
+并配置 profiles 指向 pwsh.exe 路径。
+
+#### 方案对比
+
+| 方案 | 优点 | 缺点 |
+|------|------|------|
+| **Profile 配置 UTF-8（推荐）** | 仅对当前用户生效，不影响系统其他程序，安全可控 | 每个用户需单独配置 |
+| **系统全局 Beta UTF-8** | 所有程序默认 UTF-8 | 可能影响某些老软件正常运行 |
+
+> 路径：设置 → 语言设置 → 管理语言设置 → 更改系统区域设置 → 勾选"Beta: Unicode UTF-8"。不推荐。
+
+---
+
+### ripgrep (rg) 安装
+
+#### 什么是 rg？
+
+`rg`（ripgrep）是一款基于 **Rust** 编写的超高速文本搜索工具，专门用于在代码库中递归搜索文件内容。它在速度、易用性和默认行为上全面超越传统的 `grep` 和 Windows 自带的 `findstr`：
+
+- **毫秒级搜索**：百万行代码库中搜索关键词只需几十毫秒
+- **智能默认**：自动忽略 `.gitignore` 中指定的文件、跳过二进制文件、不搜隐藏目录
+- **友好输出**：带行号、带语法高亮、自动分页
+
+#### 为什么 Vibe Coding 必须装？
+
+**Claude Code / Codex 等 AI 编程工具内部大量依赖 `rg` 进行代码搜索与上下文理解。** 当你对 AI 说"找到项目中所有使用 `useState` 的地方"，Claude Code 底层调用的就是 `rg`。
+
+没有 `rg`，AI 的代码搜索能力会直接降级——这是环境准备中最基础也最容易被忽略的一环。
+
+#### 安装
+
+```powershell
+# Windows（推荐）
+winget install BurntSushi.ripgrep.MSVC
+
+# 验证
+rg --version
+# 输出类似：ripgrep 14.1.0
+```
+
+#### 基本用法
+
+```bash
+# 在当前目录递归搜索关键词
+rg "useState"
+
+# 只搜索指定文件类型
+rg "interface" -t ts
+
+# 显示匹配行前后各 2 行上下文
+rg "TODO" -C 2
+
+# 只列出包含匹配内容的文件名
+rg "import.*from" -l
+```
+
 ---
 
 ## 1.2 Git 安装与配置
@@ -664,15 +811,18 @@ cc-switch current
 | # | 检查项 | 验证命令 | 预期结果 |
 |---|--------|----------|----------|
 | 1 | 终端可用 | 打开 Windows Terminal | 能正常打开 |
-| 2 | Git 已安装 | `git --version` | 显示版本号 |
-| 3 | Git 用户已配置 | `git config --global user.name` | 显示你的名字 |
-| 4 | GitHub SSH 连通 | `ssh -T git@github.com` | 显示 "successfully authenticated" |
-| 5 | Node.js 已安装 | `node -v` | 显示版本号 |
-| 6 | npm 源已配置 | `npm config get registry` | 显示 `https://registry.npmmirror.com` |
-| 7 | VS Code 已安装 | 开始菜单搜 VS Code | 能正常启动 |
-| 8 | Docker 已安装 | `docker run hello-world` | 显示 "Hello from Docker!" |
-| 9 | Claude Code 已安装 | `claude --version` | 显示版本号 |
-| 10 | Claude Code API Key | 启动 `claude` | 能正常进入交互界面 |
+| 2 | PS7 已安装 | `pwsh -v` | 显示 7.x.x |
+| 3 | PS7 UTF-8 已配置 | `$OutputEncoding.WebName` | 应为 utf-8 |
+| 4 | Git 已安装 | `git --version` | 显示版本号 |
+| 5 | Git 用户已配置 | `git config --global user.name` | 显示你的名字 |
+| 6 | GitHub SSH 连通 | `ssh -T git@github.com` | 显示 "successfully authenticated" |
+| 7 | rg 已安装 | `rg --version` | 显示 ripgrep 版本号 |
+| 8 | Node.js 已安装 | `node -v` | 显示版本号 |
+| 9 | npm 源已配置 | `npm config get registry` | 显示 `https://registry.npmmirror.com` |
+| 10 | VS Code 已安装 | 开始菜单搜 VS Code | 能正常启动 |
+| 11 | Docker 已安装 | `docker run hello-world` | 显示 "Hello from Docker!" |
+| 12 | Claude Code 已安装 | `claude --version` | 显示版本号 |
+| 13 | Claude Code API Key | 启动 `claude` | 能正常进入交互界面 |
 
 ### 常见安装报错 FAQ
 
@@ -698,4 +848,4 @@ A: 去 Anthropic Console 确认：1) Key 是否完整复制（以 `sk-ant-` 开�
 
 ---
 
-环境安装篇到此结束。如果你的 10 项检查全部通过，恭喜——你的电脑已经准备好进行 vibe coding 了。下一篇将带你用 Claude Code 做出第一个完整的应用。
+环境安装篇到此结束。如果你的 13 项检查全部通过，恭喜——你的电脑已经准备好进行 vibe coding 了。下一篇将带你用 Claude Code 做出第一个完整的应用。

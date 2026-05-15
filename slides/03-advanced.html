@@ -28,7 +28,10 @@
   .carousel { height: 100vh; margin-right: var(--nav-width); position: relative; }
   .slides { display: flex; height: 100%; transition: transform 0.6s cubic-bezier(0.25,0.1,0.25,1); }
   .slide { min-width: calc(100vw - var(--nav-width)); height: 100vh; display: flex; align-items: center; justify-content: center; padding: 60px 80px; }
-  .slide-content { max-width: 750px; width: 100%; }
+  .slide-content { max-width: 750px; width: 100%; max-height: calc(100vh - 120px); overflow-y: auto; padding-right: 12px; }
+  .slide-content::-webkit-scrollbar { width: 6px; }
+  .slide-content::-webkit-scrollbar-track { background: transparent; }
+  .slide-content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
   .section-label { font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 10px; }
   .section-title { font-size: clamp(26px, 3.8vw, 38px); font-weight: 700; letter-spacing: -0.8px; margin-bottom: 14px; }
   .section-desc { font-size: 15px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 24px; }
@@ -60,11 +63,7 @@
   .indicator { width: 24px; height: 3px; border-radius: 2px; background: var(--border); border: none; cursor: pointer; transition: all 0.3s; }
   .indicator.active { background: var(--accent); width: 36px; }
   .kbd-hint { position: fixed; bottom: 52px; left: 50%; transform: translateX(calc(-50% - var(--nav-width)/2)); font-size: 11px; color: #ccc; z-index: 99; }
-    .scrollable .slide-content { max-height: 80vh; overflow-y: auto; padding-right: 12px; }
-  .scrollable .slide-content::-webkit-scrollbar { width: 6px; }
-  .scrollable .slide-content::-webkit-scrollbar-track { background: transparent; }
-  .scrollable .slide-content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-  
+
 @media (max-width: 768px) {
     :root { --nav-width: 0px; }
     .side-nav { display: none; }
@@ -88,16 +87,17 @@
   <a data-index="6">pgAdmin & Docker Compose</a>
   <a data-index="7">ChromeDevToolsMCP & Playwright</a>
   <a data-index="8">全栈实战概览</a>
-  <a data-index="9">实战① 编写用户故事</a>
-  <a data-index="10">实战② 发起提案</a>
-  <a data-index="11">实战③ 实施（上）</a>
-  <a data-index="12">实战③ 实施（下）</a>
-  <a data-index="13">实战④ 验证归档</a>
-  <a data-index="14">测试① Chrome MCP</a>
-  <a data-index="15">测试② Playwright</a>
-  <a data-index="16">鉴权入门</a>
-  <a data-index="17">部署 & 运维</a>
-  <a data-index="18">AI 协作进阶技巧</a>
+  <a data-index="9">AGENTS.md 项目说明书</a>
+  <a data-index="10">实战① 编写用户故事</a>
+  <a data-index="11">实战② 发起提案</a>
+  <a data-index="12">实战③ 实施（上）</a>
+  <a data-index="13">实战③ 实施（下）</a>
+  <a data-index="14">实战④ 验证归档</a>
+  <a data-index="15">测试① Chrome MCP</a>
+  <a data-index="16">测试② Playwright</a>
+  <a data-index="17">鉴权入门</a>
+  <a data-index="18">部署 & 运维</a>
+  <a data-index="19">AI 协作进阶技巧</a>
   <a href="index.html" class="back-link">← 返回首页</a>
 </nav>
 
@@ -285,11 +285,70 @@
         <tr><td>5</td><td>任务管理 CRUD：添加、标记完成、编辑、删除</td></tr>
         <tr><td>6</td><td>UI 美化：Hero 区域、仪表盘、导航栏、响应式适配</td></tr>
       </table>
+      <p style="margin-top:14px;font-size:14px;color:var(--text-secondary);">开始实战前，先创建 <strong>AGENTS.md</strong> — 放在项目根目录，AI 工具（Claude Code / Codex / Cursor）每次启动自动读取，无需重复交代技术栈和项目约定。</p>
     </div></div>
 
+    <!-- Slide 9b: AGENTS.md -->
+    <div class="slide"><div class="slide-content">
+      <span class="section-num">3.5.0</span>
+      <div class="section-label">项目配置</div>
+      <h2 class="section-title">AGENTS.md · 给 AI 的项目说明书</h2>
+      <p class="section-desc">AGENTS.md 是放在项目根目录的 Markdown 文件，AI 编程工具（Claude Code / Codex / Cursor / Windsurf）启动时自动读取。一份好的 AGENTS.md 让 AI 秒懂你的项目，不用每次对话都重复交代背景。</p>
+      <div class="info-cards">
+        <div class="info-card"><h3>为什么需要 AGENTS.md？</h3><p>全栈项目涉及技术多、约定杂。没有项目说明书，AI 可能用错技术栈、写错文件位置、违反你的代码规范。AGENTS.md 就是"给 AI 的新员工入职文档"。</p></div>
+        <div class="info-card"><h3>六大核心章节</h3><p>① 项目概述 ② 技术栈 ③ 目录结构 ④ 常用命令 ⑤ 代码约定 ⑥ 注意事项。不要求一次写全——先写最重要的，边开发边补充。</p></div>
+      </div>
+      <p style="margin-top:16px;font-weight:600;font-size:14px;">任务管理平台 · AGENTS.md 完整示例</p>
+      <div class="code-block">
+<span class="comment"># 项目概述</span>
+任务管理平台 — 支持用户注册登录、创建项目、管理任务的全栈 Web 应用。
+
+<span class="comment"># 技术栈</span>
+框架：<span class="hl">Next.js 14</span> (App Router)
+样式：<span class="hl">Tailwind CSS</span> + <span class="hl">Shadcn/ui</span>
+数据库：<span class="hl">PostgreSQL 16</span>（Docker 运行）
+ORM：<span class="hl">Drizzle ORM</span>
+认证：<span class="hl">Session + Cookie</span>（next-auth）
+测试：Chrome DevTools MCP + Playwright
+包管理：<span class="cmd">npm</span>
+
+<span class="comment"># 目录结构</span>
+src/app/        — Next.js App Router 页面
+src/components/ — 可复用 UI 组件
+src/db/         — Drizzle Schema & 数据库迁移
+src/auth/       — 认证逻辑（注册/登录/登出）
+src/lib/        — 工具函数
+docker-compose.yml — PostgreSQL + pgAdmin 容器编排
+
+<span class="comment"># 常用命令</span>
+<span class="cmd">npm run dev</span>          <span class="comment">— 启动开发服务器（localhost:3000）</span>
+<span class="cmd">npm run build</span>        <span class="comment">— 生产构建</span>
+<span class="cmd">npm run db:push</span>      <span class="comment">— 推送 Schema 变更到数据库</span>
+<span class="cmd">npm run db:generate</span>  <span class="comment">— 生成 Drizzle 迁移文件</span>
+<span class="cmd">docker compose up -d</span> <span class="comment">— 启动 PostgreSQL + pgAdmin</span>
+
+<span class="comment"># 代码约定</span>
+- TypeScript 严格模式，所有函数标注参数类型
+- 优先 Server Components，必要时才用 Client Components
+- 样式用 Tailwind utility class，避免自定义 CSS 文件
+- UI 组件优先用 Shadcn/ui，不重复造轮子
+- 文件命名：<span class="string">kebab-case</span> · 函数命名：<span class="string">camelCase</span>
+- 每个 Drizzle Schema 文件只定义一个表
+
+<span class="comment"># 注意事项</span>
+- 首次运行前需 <span class="cmd">docker compose up -d</span> 启动 Postgres
+- API 路由统一在 src/app/api/ 下，遵循 Next.js Route Handler 规范
+- 数据库操作通过 Drizzle 进行，不手写 SQL
+- 未登录用户重定向到 /login，登录后跳回原页面
+      </div>
+      <div class="info-cards" style="margin-top:14px">
+        <div class="info-card"><h3>使用技巧</h3><p>1. 第一次对话先让 AI 读 AGENTS.md<br>2. 发现新的约定时，让 AI 帮你更新 AGENTS.md<br>3. 把 AGENTS.md 提交到 Git，团队共享<br>4. 技术栈变更时第一时间更新</p></div>
+        <div class="info-card"><h3>AGENTS.md vs CLAUDE.md</h3><p><strong>AGENTS.md</strong>：通用标准，多种 AI 工具都能识别<br><strong>CLAUDE.md</strong>：Claude Code 专属，支持更高级的配置（hooks、权限等）<br>两者可以共存，AGENTS.md 写通用约定，CLAUDE.md 写 Claude Code 特有配置。</p></div>
+      </div>
+    </div></div>
 
     <!-- Slide 10: OpenSpec Hands-on - User Stories -->
-    <div class="slide scrollable"><div class="slide-content">
+    <div class="slide"><div class="slide-content">
       <span class="section-num">3.5.1</span>
       <div class="section-label">OpenSpec 实战</div>
       <h2 class="section-title">第一步：编写用户故事</h2>
@@ -307,7 +366,7 @@
     </div></div>
 
     <!-- Slide 11: OpenSpec Hands-on - Propose -->
-    <div class="slide scrollable"><div class="slide-content">
+    <div class="slide"><div class="slide-content">
       <span class="section-num">3.5.2</span>
       <div class="section-label">OpenSpec 实战</div>
       <h2 class="section-title">第二步：发起提案 /opsx:propose</h2>
@@ -342,7 +401,7 @@ Next.js 14 + TypeScript + Tailwind CSS + Shadcn/ui + PostgreSQL 16 + Drizzle ORM
     </div></div>
 
     <!-- Slide 12: OpenSpec Hands-on - Apply Part 1 -->
-    <div class="slide scrollable"><div class="slide-content">
+    <div class="slide"><div class="slide-content">
       <span class="section-num">3.5.3</span>
       <div class="section-label">OpenSpec 实战</div>
       <h2 class="section-title">第三步：/opsx:apply 实施（上）</h2>
@@ -376,7 +435,7 @@ Next.js 14 + TypeScript + Tailwind CSS + Shadcn/ui + PostgreSQL 16 + Drizzle ORM
     </div></div>
 
     <!-- Slide 13: OpenSpec Hands-on - Apply Part 2 -->
-    <div class="slide scrollable"><div class="slide-content">
+    <div class="slide"><div class="slide-content">
       <span class="section-num">3.5.4</span>
       <div class="section-label">OpenSpec 实战</div>
       <h2 class="section-title">第三步：/opsx:apply 实施（下）</h2>
@@ -402,7 +461,7 @@ Next.js 14 + TypeScript + Tailwind CSS + Shadcn/ui + PostgreSQL 16 + Drizzle ORM
     </div></div>
 
     <!-- Slide 14: OpenSpec Hands-on - Verify & Archive -->
-    <div class="slide scrollable"><div class="slide-content">
+    <div class="slide"><div class="slide-content">
       <span class="section-num">3.5.5</span>
       <div class="section-label">OpenSpec 实战</div>
       <h2 class="section-title">第四步：验证 /opsx:verify + 归档 /opsx:archive</h2>
@@ -428,7 +487,7 @@ Next.js 14 + TypeScript + Tailwind CSS + Shadcn/ui + PostgreSQL 16 + Drizzle ORM
 
 
     <!-- Slide 15: Chrome DevTools MCP Testing -->
-    <div class="slide scrollable"><div class="slide-content">
+    <div class="slide"><div class="slide-content">
       <span class="section-num">3.5.6</span>
       <div class="section-label">自动化测试 ①</div>
       <h2 class="section-title">Chrome DevTools MCP 测试实战</h2>
@@ -467,7 +526,7 @@ Next.js 14 + TypeScript + Tailwind CSS + Shadcn/ui + PostgreSQL 16 + Drizzle ORM
     </div></div>
 
     <!-- Slide 16: Playwright Testing -->
-    <div class="slide scrollable"><div class="slide-content">
+    <div class="slide"><div class="slide-content">
       <span class="section-num">3.5.7</span>
       <div class="section-label">自动化测试 ②</div>
       <h2 class="section-title">Playwright E2E 测试实战</h2>
